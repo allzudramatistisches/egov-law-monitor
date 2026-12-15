@@ -73,13 +73,32 @@ function renderSpotlight(){
    const expanded=expandedSpotlight.has(groupKey);
    const shown=expanded?rows:rows.slice(0,10);
    return '<section class="spotlight-type"><div class="spotlight-type-heading"><strong>'+type+'</strong><span class="spotlight-count">'+rows.length+'件</span></div>'+
-    (shown.length?shown.map(x=>'<div class="spotlight-row"><a href="'+esc(x.law_url||"#")+'" target="_blank" rel="noopener">'+esc(x.law_name||"法令名不明")+'</a><div class="meta">'+esc(x.law_no||"")+' ／ 施行日：'+esc(jpDate(x.enforcement_date))+' ／ '+esc(statusLabel(x.enforcement_status))+'</div></div>').join(""):'<div class="spotlight-empty">該当する法令はありません。</div>')+
+    (shown.length?shown.map(x=>'<div class="spotlight-row"><a href="'+esc(x.law_url||"#")+'" target="_blank" rel="noopener">'+esc(x.law_name||"法令名不明")+'</a><div class="meta">'+esc(x.law_no||"")+' ／ 施行日：'+esc(jpDate(x.enforcement_date))+' ／ '+esc(statusLabel(x.enforcement_status))+'</div><div class="actions"><button class="secondary" type="button" data-lawid="'+esc(x.law_id||"")+'" data-lawname="'+esc(x.law_name||"")+'" data-lawno="'+esc(x.law_no||"")+'" onclick="showNewsDetail(this)">改正履歴・全文・新旧</button></div><div id="detail-news-'+esc(x.law_id||"")+'"></div></div>').join(""):'<div class="spotlight-empty">該当する法令はありません。</div>')+
     (rows.length>10?'<button type="button" class="secondary spotlight-toggle" onclick="toggleSpotlight('+JSON.stringify(groupKey).replace(/"/g,"&quot;")+')">'+(expanded?"折りたたむ":"さらに表示（残り"+(rows.length-10)+"件）")+'</button>':"")+
     '</section>';
   }).join("");
   return '<section class="spotlight-month"><h3>'+esc(monthLabel(month))+'施行<span class="spotlight-count">'+monthRows.length+'件</span></h3>'+groups+'</section>';
  }).join("");
 }
+window.showNewsDetail=async function(button){
+ const lawId=button?.dataset.lawid||"",lawName=button?.dataset.lawname||"法令名不明",lawNo=button?.dataset.lawno||"";
+ const key="news-"+lawId,box=$("detail-"+key);
+ if(!box)return;
+ if(box.dataset.open==="1"){box.innerHTML="";box.dataset.open="0";button.setAttribute("aria-expanded","false");return}
+ box.dataset.open="1";button.setAttribute("aria-expanded","true");
+ if(!lawId){box.innerHTML='<div class="detail error">この法令の法令IDが取得できません。</div>';return}
+ box.innerHTML='<div class="detail">改正履歴を取得しています…</div>';
+ try{
+  const data=await api("law_revisions/"+encodeURIComponent(lawId)),revisions=Array.isArray(data.revisions)?data.revisions:[];
+  box.innerHTML='<div class="detail"><h2>'+esc(lawName)+'</h2><div class="meta">'+esc(lawNo)+' ／ 法令ID：'+esc(lawId)+'</div><h3>改正履歴</h3><div id="revs-'+key+'"></div><div class="api-note">e-Gov法令API Version 2の返却項目を整理して表示しています。施行日等がAPIにない場合は「APIに記録なし」としています。</div><details><summary>APIの原データを確認</summary><pre>'+esc(JSON.stringify(data,null,2))+'</pre></details></div>';
+  const list=$("revs-"+key);
+  if(!revisions.length){list.innerHTML='<div class="meta">改正履歴データがありません。API応答の原データを確認してください。</div>';return}
+  list.innerHTML=revisions.map((r,n)=>{
+   const title=r.amendment_law_title||r.law_title||"改正法令名の記録なし",num=r.amendment_law_num||r.amendment_law_num_text||"",id=r.law_revision_id||"";
+   return '<div class="rev"><div class="chips"><span class="tag">'+esc(amendmentLabel(r))+'</span><span class="tag">'+esc(statusLabel(r.current_revision_status))+'</span></div><div class="name">'+esc(title)+'</div>'+(num?'<div class="meta">'+esc(num)+'</div>':"")+'<div class="meta">公布日：'+esc(jpDate(r.amendment_promulgate_date))+'</div><div class="meta">施行日：'+esc(jpDate(r.amendment_enforcement_date))+'</div>'+(r.amendment_enforcement_comment?'<div class="meta">施行日備考：'+esc(r.amendment_enforcement_comment)+'</div>':"")+(id?'<div class="actions"><button class="secondary" data-rid="'+esc(id)+'" onclick="loadRevision(\''+key+'\',this.dataset.rid,this)">この改正時点の条文を読む</button>'+(revisions[n+1]&&revisions[n+1].law_revision_id?'<button class="secondary" data-new="'+esc(id)+'" data-old="'+esc(revisions[n+1].law_revision_id)+'" onclick="compareRevision(\''+key+'\',this.dataset.new,this.dataset.old,this)">新旧対照</button>':"")+'</div>':"")+'</div>';
+  }).join("");
+ }catch(e){box.innerHTML='<div class="detail error">改正履歴を取得できませんでした：'+esc(e.message)+'</div>'}
+};
 function render(){
  const q=$("q").value.trim().toLowerCase(),from=$("from").value.replaceAll("-",""),to=$("to").value.replaceAll("-",""),kind=$("kind").value;
  $("from").style.display=mode==="catalog"?"none":"";
