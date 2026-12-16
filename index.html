@@ -64,8 +64,8 @@ h1{font-size:1.3rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.sub{
 .law-paragraph:not(.has-num){grid-template-columns:0 minmax(0,1fr)}
 .law-paragraph-num{display:block;white-space:nowrap;text-align:right}
 .law-paragraph-body{min-width:0;overflow-wrap:anywhere}.law-sentence{min-width:0;overflow-wrap:anywhere}
-.law-item{display:grid;grid-template-columns:2em minmax(0,1fr);column-gap:.2em;align-items:start;margin:5px 0 5px 1.8em;font-size:.9rem;line-height:1.8}
-.law-item-num{display:block;white-space:nowrap;text-align:left}
+.law-item{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.45em;align-items:start;margin:5px 0 5px 1.8em;font-size:.9rem;line-height:1.8}
+.law-item-num{display:block;white-space:nowrap;text-align:left;min-width:2.2em;font-variant-numeric:tabular-nums}
 .law-item-body{min-width:0;overflow-wrap:anywhere}
 .law-item-depth-1{margin-left:1.25em;grid-template-columns:1.8em minmax(0,1fr)}
 .law-item-depth-2{margin-left:1.15em;grid-template-columns:1.8em minmax(0,1fr)}
@@ -76,7 +76,7 @@ h1{font-size:1.3rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.sub{
 .law-item-body>.law-item{margin-left:1.1em}
 @media(max-width:520px){
  .law-paragraph,.law-item{font-size:.91rem;line-height:1.85}
- .law-item{margin-left:1.35em;grid-template-columns:1.8em minmax(0,1fr)}
+ .law-item{margin-left:1.35em;grid-template-columns:max-content minmax(0,1fr)}
  .law-item-depth-1,.law-item-depth-2,.law-item-depth-3,.law-item-depth-4,.law-item-depth-5,.law-item-depth-6,.law-item-depth-7,.law-item-depth-8,.law-item-depth-9,.law-item-depth-10{margin-left:1em}
 }
 
@@ -323,16 +323,23 @@ function nodeText(n){
  return nodeText(n.children);
 }
 function fullWidthDigits(s){return String(s??"").replace(/[0-9]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0xFEE0))}
-function kanjiNumber(s){
- const v=String(s??"");
- if(!/^\\d+$/.test(v))return v;
- const n=Number(v);
- if(n===0)return "〇";
- const d=["〇","一","二","三","四","五","六","七","八","九"];
- if(n<10)return d[n];
- if(n<20)return "十"+(n%10?d[n%10]:"");
- if(n<100)return d[Math.floor(n/10)]+"十"+(n%10?d[n%10]:"");
- return fullWidthDigits(v);
+function kanjiNumeralToNumber(value){
+ const s=String(value??"").trim();
+ if(/^\\d+$/.test(s))return Number(s);
+ const digits={"〇":0,"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+ const units={"十":10,"百":100,"千":1000};
+ if(!s||Array.from(s).some(ch=>!(ch in digits)&&!(ch in units)))return null;
+ let total=0,current=0,hasUnit=false;
+ for(const ch of s){
+  if(ch in digits)current=digits[ch];
+  else{hasUnit=true;total+=(current||1)*units[ch];current=0;}
+ }
+ const result=total+current;
+ return hasUnit?result:(s.length===1?result:null);
+}
+function formatItemNumber(value){
+ const n=kanjiNumeralToNumber(value);
+ return n!==null&&Number.isSafeInteger(n)&&n>0?"（"+fullWidthDigits(n)+"）":String(value??"");
 }
 function renderLawNode(n){
  if(!n||typeof n!=="object")return "";
@@ -361,7 +368,8 @@ function renderLawNode(n){
   const depth=tag==="Item"?0:Number(tag.replace("Subitem",""));
   const titleTag=tag==="Item"?"ItemTitle":tag+"Title";
   const sentenceTag=tag==="Item"?"ItemSentence":tag+"Sentence";
-  const label=childArray.filter(x=>x&&x.tag===titleTag).map(nodeText).join("").trim()||String(at.Num||"");
+  const rawLabel=childArray.filter(x=>x&&x.tag===titleTag).map(nodeText).join("").trim()||String(at.Num||"");
+  const label=tag==="Item"?formatItemNumber(rawLabel):rawLabel;
   const body=childArray.filter(x=>x&&x.tag!==titleTag).map(renderLawNode).join("");
   return '<div class="law-item law-item-depth-'+depth+'"><span class="law-item-num">'+esc(label)+'</span><div class="law-item-body">'+body+'</div></div>';
  }
