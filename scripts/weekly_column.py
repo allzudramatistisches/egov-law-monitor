@@ -13,11 +13,11 @@ UPDATES = Path("data/updates.json")
 OUT = Path("data/columns/index.json")
 JST = dt.timezone(dt.timedelta(hours=9))
 today = dt.datetime.now(JST).date()
-if os.getenv("GITHUB_EVENT_NAME") == "schedule" and os.getenv("GITHUB_EVENT_SCHEDULE") != "0 0 * * 4":
-    print("Scheduled run is not the Thursday 09:00 JST weekly slot; skipping column generation.")
+if os.getenv("GITHUB_EVENT_NAME") == "schedule" and os.getenv("GITHUB_EVENT_SCHEDULE") != "0 0 * * 3":
+    print("Scheduled run is not the Wednesday 09:00 JST weekly slot; skipping column generation.")
     raise SystemExit(0)
-if os.getenv("GITHUB_EVENT_NAME") == "schedule" and today.weekday() != 3:
-    print("Weekly column runs on Thursdays only; skipping.")
+if os.getenv("GITHUB_EVENT_NAME") == "schedule" and today.weekday() != 2:
+    print("Weekly column runs on Wednesdays only; skipping.")
     raise SystemExit(0)
 if os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" and os.getenv("FORCE_WEEKLY", "").lower() != "true":
     print("Manual run requested without generate_weekly=true; skipping.")
