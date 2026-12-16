@@ -415,7 +415,7 @@ async function load(){
 }
 function richText(value){
  const safe=esc(value??"");
- return safe.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ return safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
 async function loadWeeklyColumns(){
  const host=$("weekly-columns");
