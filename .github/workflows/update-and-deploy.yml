@@ -1,6 +1,12 @@
 name: Update law data and deploy site
 on:
   workflow_dispatch:
+    inputs:
+      generate_weekly:
+        description: 'Generate the weekly AI column now (test run)'
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "17 18 * * *"
     - cron: "17 18 * * 1"
@@ -11,7 +17,7 @@ on:
       - "scripts/**"
       - ".github/workflows/**"
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -28,11 +34,21 @@ jobs:
       - name: Fetch e-Gov updates
         run: python scripts/update.py
       - name: Generate weekly AI law reform column
-        if: github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1'
+        if: (github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.2-sol
         run: python scripts/weekly_column.py
+      - name: Save generated weekly column archive
+        if: (github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/columns/index.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish weekly AI law reform column'
+            git push
+          fi
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
