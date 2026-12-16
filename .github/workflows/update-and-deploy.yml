@@ -9,7 +9,6 @@ on:
         default: false
   schedule:
     - cron: "17 18 * * *"
-    - cron: "17 18 * * 1"
   push:
     branches: [main]
     paths:
@@ -34,10 +33,12 @@ jobs:
       - name: Fetch e-Gov updates
         run: python scripts/update.py
       - name: Generate weekly AI law reform column
-        if: (github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.2-sol
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_column.py
       - name: Save generated weekly column archive
         if: (github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
