@@ -41,7 +41,7 @@ jobs:
           FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_column.py
       - name: Save generated weekly column archive
-        if: (github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
