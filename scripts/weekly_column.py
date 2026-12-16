@@ -77,6 +77,7 @@ schema = {
                     "importance": {"type": "string", "enum": ["高", "中"]},
                     "law_name": {"type": "string"},
                     "amendment_name": {"type": "string"},
+                    "amendment_url": {"type": "string"},
                     "promulgation_date": {"type": "string"},
                     "enforcement_date": {"type": "string"},
                     "overview": {"type": "string"},
@@ -99,7 +100,7 @@ schema = {
                         }
                     }
                 },
-                "required": ["title", "importance", "law_name", "amendment_name", "promulgation_date", "enforcement_date", "overview", "background", "legal_effect", "local_government_impact", "checks", "fact_status", "analysis_caveat", "sources"]
+                "required": ["title", "importance", "law_name", "amendment_name", "amendment_url", "promulgation_date", "enforcement_date", "overview", "background", "legal_effect", "local_government_impact", "checks", "fact_status", "analysis_caveat", "sources"]
             }
         }
     },
@@ -115,6 +116,7 @@ instructions = """あなたは日本法・地方自治体実務を専門とす�
 各記事では、確認できた事実、改正趣旨（公的資料に記載がある場合のみ）、法的分析、自治体実務への示唆を区別してください。
 法令本文を確認できない場合、法的効果を創作せず、その旨を明示してください。
 sourcesには実際に参照した一次資料URLのみを記載してください。URLを推測・捏造しないでください。
+各記事のamendment_urlには、改正法令そのもののe-Gov法令検索の個別法令ページURLを必ず設定してください。必ずWeb検索で法令名・法令番号を照合し、URLが実在し対象法令と一致することを確認してください。URLは https://laws.e-gov.go.jp/law/ で始まる個別法令ページに限ります。確認できない場合は空文字列にしてください。官報PDFや改正対象法令のURLを代用してはいけません。
 出力は日本語。過度に長くせず、自治体職員向けに正確で実務的な文章にしてください。
 これはAIによる自動生成記事です。法律相談・個別案件への法的助言ではない旨を踏まえてください。"""
 
@@ -158,6 +160,10 @@ for article in generated.get("articles", []):
         if url.startswith("https://") or url.startswith("http://"):
             valid_sources.append(source)
     article["sources"] = valid_sources
+    amendment_url = article.get("amendment_url", "")
+    if not (isinstance(amendment_url, str) and amendment_url.startswith("https://laws.e-gov.go.jp/law/")):
+        amendment_url = ""
+    article["amendment_url"] = amendment_url
     article["ai_generated"] = True
     article["disclaimer"] = "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
 
