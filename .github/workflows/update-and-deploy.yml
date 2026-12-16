@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 18 * * *"
+    - cron: "17 18 * * 1"
   push:
     branches: [main]
     paths:
@@ -26,6 +27,12 @@ jobs:
           python-version: "3.x"
       - name: Fetch e-Gov updates
         run: python scripts/update.py
+      - name: Generate weekly AI law reform column
+        if: github.event_name == 'schedule' && github.event.schedule == '17 18 * * 1'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.2-sol
+        run: python scripts/weekly_column.py
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
