@@ -12,6 +12,13 @@
 .spotlight-controls{display:flex;gap:7px;margin:12px 0 4px;padding:4px;background:#e8edf4;border-radius:9px}
 .spotlight-controls button{flex:1;padding:8px 10px;background:#fff;color:#334155;border:1px solid #dce2e9;font-size:.84rem}
 .spotlight-controls button[aria-selected="true"]{background:#17365d;color:#fff;border-color:#17365d}
+.calendar-day{display:flex;align-items:stretch;justify-content:center;padding:2px}
+.calendar-date-button{width:100%;min-height:38px;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;color:#334155;border:0;border-radius:4px;font-size:.8rem;font-weight:700}
+.calendar-date-button:focus-visible{outline:2px solid #315d89;outline-offset:1px}
+.calendar-count{font-size:.62rem;color:#315d89;font-weight:700}
+.calendar-day.selected{outline:2px solid #315d89;outline-offset:-2px;background:#e2edf9}
+.calendar-selection{margin-top:12px;padding:10px;border:1px solid #c8d8eb;border-radius:9px;background:#f8fbff}
+.calendar-selection h3{font-size:.92rem;margin:0 0 7px;color:#17365d}
 .calendar-month{margin-bottom:10px}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .calendar-weekday{text-align:center;font-size:.72rem;font-weight:700;color:#526174;padding:5px 0}
@@ -114,9 +121,14 @@ function renderSpotlightList(months,types){
   return '<section class="spotlight-month"><h3>'+esc(monthLabel(month))+'施行<span class="spotlight-count">'+monthRows.length+'件</span></h3>'+groups+'</section>';
  }).join("");
 }
+let selectedCalendarDate="";
+window.selectCalendarDate=function(date){
+ selectedCalendarDate=date;
+ renderSpotlight();
+};
 function renderSpotlightCalendar(months){
  const weekdays=["日","月","火","水","木","金","土"];
- $("spotlight").innerHTML=months.map(month=>{
+ const monthHtml=months.map(month=>{
   const rows=spotlightRowsForMonth(month),byDay={};
   rows.forEach(x=>{const p=dateParts(x.enforcement_date);if(p)(byDay[p.day]??=[]).push(x)});
   const first=new Date(month.getFullYear(),month.getMonth(),1).getDay();
@@ -124,14 +136,19 @@ function renderSpotlightCalendar(months){
   let cells="";
   for(let i=0;i<first;i++)cells+='<div class="calendar-day outside"></div>';
   for(let day=1;day<=days;day++){
-   const items=byDay[day]||[];
-   cells+='<div class="calendar-day'+(items.length?' has-items':'')+'"><div class="calendar-date">'+day+(items.length?'<span>'+items.length+'件</span>':"")+'</div>'+
-    items.map(x=>'<a class="calendar-law" href="'+esc(x.law_url||"#")+'" target="_blank" rel="noopener" title="'+esc(x.law_name||"法令名不明")+'">'+esc(x.law_name||"法令名不明")+'</a>').join("")+'</div>';
+   const items=byDay[day]||[],date=month.getFullYear()+"-"+String(month.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+   cells+='<div class="calendar-day'+(items.length?' has-items':'')+(selectedCalendarDate===date?' selected':'')+'"><button type="button" class="calendar-date-button" onclick="selectCalendarDate(\''+date+'\')"><span>'+day+'</span>'+(items.length?'<span class="calendar-count">'+items.length+'件</span>':"")+'</button></div>';
   }
   const remainder=(first+days)%7;
   if(remainder)for(let i=remainder;i<7;i++)cells+='<div class="calendar-day outside"></div>';
   return '<section class="spotlight-month calendar-month"><h3>'+esc(monthLabel(month))+'施行<span class="spotlight-count">'+rows.length+'件</span></h3><div class="calendar-grid">'+weekdays.map(d=>'<div class="calendar-weekday">'+d+'</div>').join("")+cells+'</div></section>';
  }).join("");
+ let selectedHtml="";
+ if(selectedCalendarDate){
+  const items=sortSpotlightRows(catalogRecords.filter(x=>String(x.enforcement_date||"").replaceAll("-","")===selectedCalendarDate.replaceAll("-","")));
+  selectedHtml='<section class="calendar-selection"><h3>'+esc(selectedCalendarDate.replaceAll("-","/"))+' 施行法令 <span class="spotlight-count">'+items.length+'件</span></h3>'+(items.length?items.map(spotlightLawRow).join(""):'<div class="spotlight-empty">この日に施行される法令はありません。</div>')+'</section>';
+ }
+ $("spotlight").innerHTML=monthHtml+selectedHtml;
 }
 function renderSpotlight(){
  const now=new Date();
@@ -483,8 +500,8 @@ async function loadWeeklyColumns(){
   const data=await response.json(),issues=Array.isArray(data.issues)?data.issues:[];
   if(!issues.length){host.innerHTML='<div class="empty">週刊コラムはまだありません。</div>';return}
   host.innerHTML=issues.map(issue=>'<section class="weekly-issue"><h3>'+esc(issue.period||issue.id||"週刊号")+'</h3><div class="meta">生成日時：'+esc(issue.generated_at||"")+' ／ '+esc(issue.model||"")+'</div><p class="notice">'+esc(issue.editorial_note||"")+'</p>'+
-   (issue.articles||[]).map(article=>'<article class="weekly-article"><div class="chips"><span class="weekly-chip">重要度：'+esc(article.importance||"")+'</span><span class="weekly-chip ai">AI自動生成</span></div><h4>'+esc(article.title||article.law_name||"法令改正")+'</h4><div class="weekly-meta">'+esc(article.law_name||"")+' ／ 改正法令：'+esc(article.amendment_name||"")+'</div>'+
-   '<span class="weekly-label">改正概要</span><p>'+richText(article.overview||"")+'</p><details><summary>解説を読む</summary><span class="weekly-label">改正の趣旨・背景</span><p>'+richText(article.background||"")+'</p><span class="weekly-label">法的効果</span><p>'+richText(article.legal_effect||"")+'</p><span class="weekly-label">自治体実務への影響</span><p>'+richText(article.local_government_impact||"")+'</p><span class="weekly-label">確認事項</span><ul>'+(article.checks||[]).map(x=>'<li>'+richText(x)+'</li>').join("")+'</ul><span class="weekly-label">事実関係</span><p>'+richText(article.fact_status||"")+'</p><span class="weekly-label">分析上の留意点</span><p>'+richText(article.analysis_caveat||"")+'</p><div class="weekly-date">公布日：'+esc(article.promulgation_date||"確認できない")+' ／ 施行日：'+esc(article.enforcement_date||"確認できない")+'</div><div class="weekly-sources"><div class="weekly-sources-title">参考資料・典拠</div>'+(article.sources||[]).map(s=>'<div class="weekly-source"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label||"資料を開く")+' ↗</a></div>').join("")+'</div><p class="api-note">'+esc(article.disclaimer||"AIによる自動生成記事です。")+'</p></details></article>').join("")+
+   (issue.articles||[]).map(article=>{const egovSource=(article.sources||[]).find(s=>/^https?:\\/\\/laws\\.e-gov\\.go\\.jp\\//i.test(s.url||""));const amendmentName=esc(article.amendment_name||"");const amendmentLink=egovSource?'<a href="'+esc(egovSource.url)+'" target="_blank" rel="noopener noreferrer">'+amendmentName+'</a>':amendmentName;return '<article class="weekly-article"><div class="chips"><span class="weekly-chip">重要度：'+esc(article.importance||"")+'</span><span class="weekly-chip ai">AI自動生成</span></div><h4>'+esc(article.title||article.law_name||"法令改正")+'</h4><div class="weekly-meta">'+esc(article.law_name||"")+' ／ 改正法令：'+amendmentLink+'</div>'+
+   '<span class="weekly-label">改正概要</span><p>'+richText(article.overview||"")+'</p><details><summary>解説を読む</summary><span class="weekly-label">改正の趣旨・背景</span><p>'+richText(article.background||"")+'</p><span class="weekly-label">法的効果</span><p>'+richText(article.legal_effect||"")+'</p><span class="weekly-label">自治体実務への影響</span><p>'+richText(article.local_government_impact||"")+'</p><span class="weekly-label">確認事項</span><ul>'+(article.checks||[]).map(x=>'<li>'+richText(x)+'</li>').join("")+'</ul><span class="weekly-label">事実関係</span><p>'+richText(article.fact_status||"")+'</p><span class="weekly-label">分析上の留意点</span><p>'+richText(article.analysis_caveat||"")+'</p><div class="weekly-date">公布日：'+esc(article.promulgation_date||"確認できない")+' ／ 施行日：'+esc(article.enforcement_date||"確認できない")+'</div><div class="weekly-sources"><div class="weekly-sources-title">参考資料・典拠</div>'+(article.sources||[]).map(s=>'<div class="weekly-source"><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label||"資料を開く")+' ↗</a></div>').join("")+'</div><p class="api-note">'+esc(article.disclaimer||"AIによる自動生成記事です。")+'</p></details></article>';}).join("")+
    '</section>').join("");
  }catch(e){host.innerHTML='<div class="empty">週刊コラムを読み込めませんでした。</div>'}
 }
