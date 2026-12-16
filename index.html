@@ -57,6 +57,7 @@ h1{font-size:1.3rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.sub{
 
 .weekly-search{margin:14px 0;padding:13px;background:#f6f8fb;border:1px solid #d5deea;border-radius:10px}.weekly-search h3{font-size:.98rem;color:#17365d;margin:0 0 9px}.weekly-search-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.weekly-search-controls input,.weekly-search-controls select{width:100%;min-width:0}.weekly-search-controls .full{grid-column:1/-1}.weekly-search-result{border-top:1px solid #dce4ed;padding:11px 2px}.weekly-search-result h4{font-size:.93rem;margin:5px 0;color:#17365d;line-height:1.55}.weekly-search-result .meta{font-size:.77rem;line-height:1.6}.weekly-search-count{font-size:.8rem;color:#526174;margin:8px 0}@media(max-width:520px){.weekly-search-controls{grid-template-columns:1fr}.weekly-search-controls .full{grid-column:auto}}
 
+.law-detail-page{padding:16px;margin-top:2px}.law-detail-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e4e9ef;margin-bottom:14px}.law-detail-toolbar a{color:#174f83;text-decoration:none;font-weight:700}.law-detail-title{font-size:1.35rem;line-height:1.55;margin:8px 0;color:#17365d;overflow-wrap:anywhere}.law-detail-meta{color:#586575;font-size:.88rem;line-height:1.8}.law-detail-section{margin:18px 0;padding:15px 0;border-top:1px solid #e2e8f0}.law-detail-section h3{font-size:1.08rem;margin:0 0 12px;padding-left:10px;border-left:4px solid #315d89}.law-detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.law-detail-fact{background:#f5f7fa;border-radius:8px;padding:10px;min-width:0}.law-detail-fact b{display:block;font-size:.75rem;color:#64748b;margin-bottom:3px}.law-detail-fact span{font-size:.9rem;overflow-wrap:anywhere}.law-revision-card{padding:12px 0;border-bottom:1px solid #e5eaf0}.law-revision-card:last-child{border-bottom:0}.law-detail-page .law-view{margin-top:8px;padding:14px}.law-detail-page .law-article{scroll-margin-top:16px}.law-detail-page .law-provision-text{overflow-wrap:anywhere}@media(max-width:520px){.law-detail-facts{grid-template-columns:1fr}.law-detail-page{padding:13px}}
 /* Prevent long AI-generated URLs and unbroken strings from widening the mobile layout. */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 main,.panel,.weekly-issue,.weekly-article,.weekly-search,.weekly-search-result{min-width:0;max-width:100%}
@@ -67,6 +68,7 @@ main,.panel,.weekly-issue,.weekly-article,.weekly-search,.weekly-search-result{m
 <body>
 <header><div class="header-brand"><img class="header-logo" src="./apple-touch-icon.png" alt=""><div class="header-copy"><h1>法令改正モニター</h1><div class="sub">e-Gov法令全件の検索・閲覧と改正情報の確認</div></div></div><button id="header-menu-button" class="header-menu-button" type="button" aria-label="その他のメニュー" aria-expanded="false">⋯</button><div id="header-menu" class="header-menu" hidden><button type="button" id="menu-archive">週刊・法令改正ウォッチのバックナンバー</button></div></header>
 <main>
+<section id="law-detail-page" class="panel law-detail-page" hidden><div class="law-detail-toolbar"><a href="./">‹ 法令一覧に戻る</a><span id="law-detail-loading" class="meta">法令情報を取得しています…</span></div><div id="law-detail-content"></div></section>
 <nav class="top-tabs" aria-label="メインメニュー"><button id="tab-news" type="button" aria-selected="true">法令改正ニュース</button><button id="tab-schedule" type="button" aria-selected="false">施行スケジュール</button><button id="tab-search" type="button" aria-selected="false">法令検索</button></nav>
 <div id="news-mode-content">
 <section class="panel" id="weekly-columns-panel"><h2 style="font-size:1.05rem;margin:0 0 8px">週刊・法令改正ウォッチ</h2><div class="meta">AIが公的資料を確認し、重要な法令改正を選定・解説します。</div><div id="weekly-columns"><div class="empty">コラムを読み込んでいます…</div></div><button type="button" class="archive-link" id="open-weekly-archive">バックナンバーはこちら　›</button><div class="api-note">AIによる自動生成記事です。法令本文・官報・所管府省の資料を必ず確認してください。</div></section>
@@ -138,7 +140,7 @@ function sortSpotlightRows(rows){
   String(a.law_name).localeCompare(String(b.law_name),"ja"));
 }
 function spotlightLawRow(x){
- return '<div class="spotlight-row"><a href="'+esc(x.law_url||"#")+'" target="_blank" rel="noopener">'+esc(x.law_name||"法令名不明")+'</a><div class="meta">'+esc(x.law_no||"")+' ／ 施行日：'+esc(jpDate(x.enforcement_date))+' ／ '+esc(statusLabel(x.enforcement_status))+'</div><div class="actions"><button class="secondary" type="button" data-lawid="'+esc(x.law_id||"")+'" data-lawname="'+esc(x.law_name||"")+'" data-lawno="'+esc(x.law_no||"")+'" onclick="showNewsDetail(this)">詳細・改正履歴</button></div><div id="detail-news-'+esc(x.law_id||"")+'"></div></div>';
+ return '<div class="spotlight-row"><a href="?law='+encodeURIComponent(x.law_id||'')+'">'+esc(x.law_name||"法令名不明")+'</a><div class="meta">'+esc(x.law_no||"")+' ／ 施行日：'+esc(jpDate(x.enforcement_date))+' ／ '+esc(statusLabel(x.enforcement_status))+'</div><div class="actions"><button class="secondary" type="button" data-lawid="'+esc(x.law_id||"")+'" data-lawname="'+esc(x.law_name||"")+'" data-lawno="'+esc(x.law_no||"")+'" onclick="showNewsDetail(this)">詳細・改正履歴</button></div><div id="detail-news-'+esc(x.law_id||"")+'"></div></div>';
 }
 function renderSpotlightList(months,types){
  $("spotlight").innerHTML=months.map(month=>{
@@ -231,9 +233,9 @@ function render(){
  $("results").innerHTML=shown.length?shown.map((x,j)=>{
   const i=start+j;
   if(mode==="catalog"){
-   return '<article class="item"><div class="name">'+esc(x.law_name||"法令名不明")+'</div><div class="chips"><span class="chip">'+esc(x.law_type||"種別不明")+'</span><span class="chip">'+esc(x.enforcement_status==="CurrentEnforced"?"施行中":x.enforcement_status==="UnEnforced"?"未施行":x.enforcement_status==="PreviousEnforced"?"過去に施行":x.enforcement_status||"施行状況不明")+'</span></div><div class="meta">'+esc(x.law_no||"")+'</div>'+(x.promulgation_date?'<div class="meta">公布日：'+esc(jpDate(x.promulgation_date))+'</div>':"")+'<div class="actions"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener">e-Govで法令本文を確認 ↗</a><button class="secondary" onclick="showDetail('+i+',this)">詳細・改正履歴</button></div><div id="detail-'+i+'"></div></article>';
+   return '<article class="item"><div class="name"><a href="?law='+encodeURIComponent(x.law_id||'')+'">'+esc(x.law_name||"法令名不明")+'</a></div><div class="chips"><span class="chip">'+esc(x.law_type||"種別不明")+'</span><span class="chip">'+esc(x.enforcement_status==="CurrentEnforced"?"施行中":x.enforcement_status==="UnEnforced"?"未施行":x.enforcement_status==="PreviousEnforced"?"過去に施行":x.enforcement_status||"施行状況不明")+'</span></div><div class="meta">'+esc(x.law_no||"")+'</div>'+(x.promulgation_date?'<div class="meta">公布日：'+esc(jpDate(x.promulgation_date))+'</div>':"")+'<div class="actions"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener">e-Govで法令本文を確認 ↗</a><button class="secondary" onclick="showDetail('+i+',this)">詳細・改正履歴</button></div><div id="detail-'+i+'"></div></article>';
   }
-  return '<article class="item"><div class="name">'+esc(x.law_name||"法令名不明")+'</div><div class="chips"><span class="chip">'+esc(x.law_type||"種別不明")+'</span><span class="chip">更新 '+fmt(x.update_date)+'</span><span class="chip">'+(x.enforcement_flag==="1"?"未施行":x.enforcement_flag==="0"?"施行済":"施行状況不明")+'</span></div><div class="meta">'+esc(x.law_no||"")+'</div>'+(x.amend_name?'<div class="meta">改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||"")+'</div>':"")+(x.enforcement_date?'<div class="meta">施行日：'+fmt(x.enforcement_date)+' '+esc(x.enforcement_comment||"")+'</div>':"")+'<div class="actions">'+(x.law_url?'<a href="'+esc(x.law_url)+'" target="_blank" rel="noopener">e-Govで法令本文を確認 ↗</a>':"")+'<button class="secondary" onclick="showDetail('+i+',this)">詳細・改正履歴</button></div><div id="detail-'+i+'"></div></article>';
+  return '<article class="item"><div class="name"><a href="?law='+encodeURIComponent(x.law_id||'')+'">'+esc(x.law_name||"法令名不明")+'</a></div><div class="chips"><span class="chip">'+esc(x.law_type||"種別不明")+'</span><span class="chip">更新 '+fmt(x.update_date)+'</span><span class="chip">'+(x.enforcement_flag==="1"?"未施行":x.enforcement_flag==="0"?"施行済":"施行状況不明")+'</span></div><div class="meta">'+esc(x.law_no||"")+'</div>'+(x.amend_name?'<div class="meta">改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||"")+'</div>':"")+(x.enforcement_date?'<div class="meta">施行日：'+fmt(x.enforcement_date)+' '+esc(x.enforcement_comment||"")+'</div>':"")+'<div class="actions">'+(x.law_url?'<a href="'+esc(x.law_url)+'" target="_blank" rel="noopener">e-Govで法令本文を確認 ↗</a>':"")+'<button class="secondary" onclick="showDetail('+i+',this)">詳細・改正履歴</button></div><div id="detail-'+i+'"></div></article>';
  }).join(""):'<div class="empty">条件に一致する情報はありません。</div>';
  const pag=$("pagination");
  if(pages<=1){pag.innerHTML="";return}
@@ -567,6 +569,33 @@ $("menu-archive").addEventListener("click",()=>setPageMode("archive"));
 document.addEventListener("click",e=>{if(!e.target.closest(".header-menu")&&!e.target.closest(".header-menu-button")){$("header-menu").hidden=true;$("header-menu-button").setAttribute("aria-expanded","false");}});
 $("mode-updates").addEventListener("click",()=>{mode="updates";render()});
 $("mode-catalog").addEventListener("click",()=>{mode="catalog";render()});
-["q","from","to","kind"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{currentPage=1;render()}));$("reload").addEventListener("click",load);load();loadWeeklyColumns();
+
+function renderLawDetailFacts(law){
+ const facts=[["法令番号",law.law_no],["種別",law.law_type],["公布日",jpDate(law.promulgation_date)],["現在の施行日",jpDate(law.enforcement_date)],["施行状況",statusLabel(law.enforcement_status)],["法令ID",law.law_id]];
+ return '<div class="law-detail-facts">'+facts.map(([k,v])=>'<div class="law-detail-fact"><b>'+esc(k)+'</b><span>'+esc(v||"APIに記録なし")+'</span></div>').join("")+'</div>';
+}
+async function renderLawPage(lawId){
+ ['.top-tabs','#news-mode-content','#archive-mode-content','#schedule-mode-content','#search-mode-content','.panel.notice','.footer'].forEach(sel=>document.querySelectorAll(sel).forEach(el=>el.hidden=true));
+ $('law-detail-page').hidden=false;
+ $('law-detail-loading').textContent='法令情報を取得しています…';
+ const host=$('law-detail-content');host.innerHTML='<div class="empty">法令情報を取得しています…</div>';
+ try{
+  let law=catalogRecords.find(x=>String(x.law_id)===String(lawId));
+  const data=await api('law_revisions/'+encodeURIComponent(lawId));
+  const revisions=Array.isArray(data.revisions)?data.revisions:[];
+  if(!law){const first=revisions[0]||{};law={law_id:lawId,law_name:first.law_title||first.amendment_law_title||'法令詳細',law_no:first.law_num||'',law_type:'',promulgation_date:'',enforcement_date:first.amendment_enforcement_date||'',enforcement_status:first.current_revision_status||''};}
+  $('law-detail-loading').textContent='e-Gov法令API Version 2';
+  const revHtml=revisions.length?revisions.map((r,i)=>{
+   const title=r.amendment_law_title||r.law_title||'改正法令名の記録なし',id=r.law_revision_id||'';
+   return '<article class="law-revision-card"><div class="chips"><span class="tag">'+esc(amendmentLabel(r))+'</span><span class="tag">'+esc(statusLabel(r.current_revision_status))+'</span></div><strong>'+esc(title)+'</strong><div class="law-detail-meta">'+esc(r.amendment_law_num||r.amendment_law_num_text||'')+' ／ 公布日：'+esc(jpDate(r.amendment_promulgate_date))+' ／ 施行日：'+esc(jpDate(r.amendment_enforcement_date))+'</div>'+(r.amendment_enforcement_comment?'<div class="meta">施行日備考：'+esc(r.amendment_enforcement_comment)+'</div>':'')+(id?'<div class="actions"><button class="secondary" data-rid="'+esc(id)+'" onclick="loadRevision(\'lawpage\',this.dataset.rid,this)">この時点の条文を表示</button>'+(revisions[i+1]&&revisions[i+1].law_revision_id?'<button class="secondary" data-new="'+esc(id)+'" data-old="'+esc(revisions[i+1].law_revision_id)+'" onclick="compareRevision(\'lawpage\',this.dataset.new,this.dataset.old,this)">新旧対照</button>':'')+'</div>':'')+'</article>';
+  }).join(''):'<div class="empty">改正履歴は取得できませんでした。</div>';
+  const currentId=revisions[0]&&revisions[0].law_revision_id||'';
+  host.innerHTML='<h1 class="law-detail-title">'+esc(law.law_name||'法令名不明')+'</h1><div class="law-detail-meta">'+esc(law.law_no||'')+'</div><div class="chips"><span class="chip">'+esc(law.law_type||'法令')+'</span><span class="chip">'+esc(statusLabel(law.enforcement_status))+'</span></div><section class="law-detail-section"><h3>基本情報</h3>'+renderLawDetailFacts(law)+'</section><section class="law-detail-section"><h3>改正履歴</h3><div id="law-revisions-list">'+revHtml+'</div></section><section class="law-detail-section"><h3>条文・全文</h3><div class="api-note">最新のリビジョンの条文を表示します。過去時点の条文は、改正履歴から選択できます。</div><div id="detail-lawpage"><div class="detail"><div class="meta">条文を取得しています…</div></div></div></section><section class="law-detail-section"><h3>e-Gov法令検索</h3><a href="'+esc(law.law_url||('https://laws.e-gov.go.jp/law/'+lawId))+'" target="_blank" rel="noopener noreferrer">e-Govで原文・公式情報を確認 ↗</a></section>';
+  if(currentId){const b=host.querySelector('#law-revisions-list button[data-rid="'+CSS.escape(currentId)+'"]');if(b)await window.loadRevision('lawpage',currentId,b);else $('detail-lawpage').innerHTML='<div class="detail">最新リビジョンのIDを取得できませんでした。</div>';}
+  else $('detail-lawpage').innerHTML='<div class="detail">条文リビジョンがありません。</div>';
+ }catch(e){$('law-detail-loading').textContent='取得エラー';host.innerHTML='<div class="empty error">法令詳細を取得できませんでした：'+esc(e.message)+'</div>';}
+}
+
+["q","from","to","kind"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{currentPage=1;render()}));$("reload").addEventListener("click",load);const lawParam=new URLSearchParams(location.search).get('law');if(lawParam){load().then(()=>renderLawPage(lawParam));}else{load();}loadWeeklyColumns();
 </script>
 </body></html>
