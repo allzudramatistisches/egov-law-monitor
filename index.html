@@ -38,6 +38,8 @@
 .weekly-archive-issue{border-top:1px solid #dce4ed;padding:8px 2px}
 .weekly-archive-issue>summary{font-size:.9rem;font-weight:700;color:#315d89;cursor:pointer;padding:5px 2px}
 .weekly-archive-empty{font-size:.82rem;color:#657184;margin-top:10px}
+
+.weekly-search{margin:14px 0;padding:13px;background:#f6f8fb;border:1px solid #d5deea;border-radius:10px}.weekly-search h3{font-size:.98rem;color:#17365d;margin:0 0 9px}.weekly-search-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.weekly-search-controls input,.weekly-search-controls select{width:100%;min-width:0}.weekly-search-controls .full{grid-column:1/-1}.weekly-search-result{border-top:1px solid #dce4ed;padding:11px 2px}.weekly-search-result h4{font-size:.93rem;margin:5px 0;color:#17365d;line-height:1.55}.weekly-search-result .meta{font-size:.77rem;line-height:1.6}.weekly-search-count{font-size:.8rem;color:#526174;margin:8px 0}@media(max-width:520px){.weekly-search-controls{grid-template-columns:1fr}.weekly-search-controls .full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -45,7 +47,7 @@
 <main>
 <nav class="top-tabs" aria-label="メインメニュー"><button id="tab-news" type="button" aria-selected="true">法令改正ニュース</button><button id="tab-schedule" type="button" aria-selected="false">施行スケジュール</button><button id="tab-search" type="button" aria-selected="false">法令検索</button></nav>
 <div id="news-mode-content">
-<section class="panel" id="weekly-columns-panel"><h2 style="font-size:1.05rem;margin:0 0 8px">週刊・法令改正ウォッチ</h2><div class="meta">AIが公的資料を確認し、重要な法令改正を選定・解説します。</div><div id="weekly-columns"><div class="empty">コラムを読み込んでいます…</div></div><div id="weekly-archive"></div><div class="api-note">AIによる自動生成記事です。法令本文・官報・所管府省の資料を必ず確認してください。</div></section>
+<section class="panel" id="weekly-columns-panel"><h2 style="font-size:1.05rem;margin:0 0 8px">週刊・法令改正ウォッチ</h2><div class="meta">AIが公的資料を確認し、重要な法令改正を選定・解説します。</div><div id="weekly-columns"><div class="empty">コラムを読み込んでいます…</div></div><div id="weekly-search" class="weekly-search"></div><div id="weekly-search-results"></div><div id="weekly-archive"></div><div class="api-note">AIによる自動生成記事です。法令本文・官報・所管府省の資料を必ず確認してください。</div></section>
 </div>
 <div id="schedule-mode-content" hidden>
 <section class="panel" id="spotlight-panel">
@@ -500,6 +502,14 @@ function richText(value){
  const safe=esc(value??"");
  return safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
+
+let weeklyIssues=[];
+const WEEKLY_TAGS=["地方自治・地方行政","行政手続・行政救済","社会保障・福祉","税・財政","情報・個人情報","公務員・労務","防災・危機管理","こども・教育","環境・都市政策","経済・産業","刑事・司法","その他"];
+function legacyTags(a){const s=[a.title,a.law_name,a.amendment_name,a.overview,a.local_government_impact].join(" ");const rules=[["社会保障・福祉",/福祉|生活保護|介護|社会保障|障害|保育|年金/],["防災・危機管理",/災害|激甚|防災|暴風|豪雨|消防/],["こども・教育",/こども|児童|教育|学校|性暴力/],["情報・個人情報",/個人情報|情報公開|デジタル|公益通報/],["地方自治・地方行政",/市町村|地方自治|地方公共団体|自治体|交付金/],["経済・産業",/産業|経済|原油|輸送|JOGMEC|企業/],["刑事・司法",/刑事|司法|犯罪|刑罰/],["税・財政",/税|財政|会計/],["行政手続・行政救済",/行政手続|審査請求|訴訟|行政救済/],["環境・都市政策",/環境|都市計画|建築|土地/],["公務員・労務",/公務員|職員|労働|給与/]];const found=rules.filter(x=>x[1].test(s)).map(x=>x[0]);return [...new Set(found.length?found:["その他"])];}
+function articleTags(a){return Array.isArray(a.tags)&&a.tags.length?a.tags:legacyTags(a);}
+function searchWeeklyArticles(){const q=(document.getElementById("weekly-search-q")?.value||"").trim().toLocaleLowerCase();const tag=document.getElementById("weekly-search-tag")?.value||"";const imp=document.getElementById("weekly-search-importance")?.value||"";const all=weeklyIssues.flatMap(issue=>(issue.articles||[]).map(a=>({issue,a})));const matches=all.filter(({issue,a})=>{const hay=[a.title,a.law_name,a.amendment_name,a.overview,a.background,a.legal_effect,a.local_government_impact,...(a.checks||[]),...articleTags(a)].join(" ").toLocaleLowerCase();return (!q||hay.includes(q))&&(!tag||articleTags(a).includes(tag))&&(!imp||a.importance===imp);});const host=document.getElementById("weekly-search-results");host.innerHTML='<div class="weekly-search-count">'+matches.length+'件 / '+all.length+'件</div>'+matches.map(({issue,a})=>'<article class="weekly-search-result"><div class="chips"><span class="weekly-chip">重要度：'+esc(a.importance||"")+'</span>'+articleTags(a).map(t=>'<span class="weekly-chip">'+esc(t)+'</span>').join("")+'</div><h4>'+esc(a.title||a.law_name||"法令改正")+'</h4><div class="meta">掲載号：'+esc(issue.period||issue.id||"")+' ／ 公布日：'+esc(a.promulgation_date||"確認できない")+' ／ 施行日：'+esc(a.enforcement_date||"確認できない")+'</div><div class="meta">改正法令：'+esc(a.amendment_name||"")+'</div><details><summary>ニュース本文を読む</summary>'+renderWeeklyIssue({period:issue.period,generated_at:issue.generated_at,model:issue.model,articles:[a]})+'</details></article>').join("")+(matches.length?"":'<div class="empty">条件に一致するニュースはありません。</div>');}
+function renderWeeklySearch(){const host=document.getElementById("weekly-search");host.innerHTML='<h3>バックナンバー横断検索</h3><div class="weekly-search-controls"><input id="weekly-search-q" class="full" type="search" placeholder="法令名・改正内容・キーワード"><select id="weekly-search-tag"><option value="">すべての分野</option>'+WEEKLY_TAGS.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("")+'</select><select id="weekly-search-importance"><option value="">すべての重要度</option><option value="高">重要度：高</option><option value="中">重要度：中</option></select></div>';["weekly-search-q","weekly-search-tag","weekly-search-importance"].forEach(id=>document.getElementById(id).addEventListener(id==="weekly-search-q"?"input":"change",searchWeeklyArticles));searchWeeklyArticles();}
+
 function renderWeeklyIssue(issue){
  return '<section class="weekly-issue"><h3>'+esc(issue.period||issue.id||"週刊号")+'</h3><div class="meta">生成日時：'+esc(issue.generated_at||"")+' ／ '+esc(issue.model||"")+'</div><p class="notice">'+esc(issue.editorial_note||"")+'</p>'+
   (issue.articles||[]).map(article=>{
@@ -517,9 +527,9 @@ async function loadWeeklyColumns(){
  try{
   const response=await fetch("./data/columns/index.json?ts="+Date.now(),{cache:"no-store"});
   if(!response.ok){host.innerHTML='<div class="empty">週刊コラムはまだ公開されていません。初回の週次生成をお待ちください。</div>';archiveHost.innerHTML="";return}
-  const data=await response.json(),issues=Array.isArray(data.issues)?data.issues:[];
+  const data=await response.json(),issues=Array.isArray(data.issues)?data.issues:[];weeklyIssues=issues;
   if(!issues.length){host.innerHTML='<div class="empty">週刊コラムはまだありません。</div>';archiveHost.innerHTML="";return}
-  host.innerHTML=renderWeeklyIssue(issues[0]);
+  host.innerHTML=renderWeeklyIssue(issues[0]);renderWeeklySearch();
   const older=issues.slice(1);
   archiveHost.innerHTML=older.length?'<details class="weekly-archive"><summary>バックナンバー（'+older.length+'週分）</summary><div class="weekly-archive-list">'+older.map(issue=>'<details class="weekly-archive-issue"><summary>'+esc(issue.period||issue.id||"週刊号")+'</summary>'+renderWeeklyIssue(issue)+'</details>').join("")+'</div></details>':'<div class="weekly-archive-empty">バックナンバーはまだありません。次回以降の週次更新で蓄積されます。</div>';
  }catch(e){host.innerHTML='<div class="empty">週刊コラムを読み込めませんでした。</div>';archiveHost.innerHTML=""}
