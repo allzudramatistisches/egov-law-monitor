@@ -43,6 +43,10 @@ jobs:
       - name: Save generated weekly column archive
         if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u -d '+9 hours' +%u)" != "1" ]; then
+            echo 'Not Monday in JST; no weekly archive to save.'
+            exit 0
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/columns/index.json
