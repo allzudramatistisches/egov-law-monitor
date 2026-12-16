@@ -63,7 +63,7 @@ h1{font-size:1.3rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.sub{
 .law-paragraph{display:grid;grid-template-columns:1.65em minmax(0,1fr);column-gap:.15em;font-size:.9rem;line-height:1.85;padding:4px 0;align-items:start}
 .law-paragraph:not(.has-num){grid-template-columns:0 minmax(0,1fr)}
 .law-paragraph-num{display:block;white-space:nowrap;text-align:right}
-.law-paragraph-body{min-width:0;overflow-wrap:anywhere}
+.law-paragraph-body{min-width:0;overflow-wrap:anywhere}.law-sentence{min-width:0;overflow-wrap:anywhere}
 .law-item{display:grid;grid-template-columns:2em minmax(0,1fr);column-gap:.2em;align-items:start;margin:5px 0 5px 1.8em;font-size:.9rem;line-height:1.8}
 .law-item-num{display:block;white-space:nowrap;text-align:left}
 .law-item-body{min-width:0;overflow-wrap:anywhere}
@@ -365,7 +365,8 @@ function renderLawNode(n){
   const body=childArray.filter(x=>x&&x.tag!==titleTag).map(renderLawNode).join("");
   return '<div class="law-item law-item-depth-'+depth+'"><span class="law-item-num">'+esc(label)+'</span><div class="law-item-body">'+body+'</div></div>';
  }
- if(tag==="Sentence"||tag==="ParagraphSentence"||tag==="ItemSentence"||/^Subitem\d+Sentence$/.test(tag)||tag==="ListSentence"||/^Sublist\d+Sentence$/.test(tag)||tag==="Column"||tag==="String"||tag==="Text")return '<span>'+children+(text&&!children?escText:"")+'</span>';
+ if(tag==="ParagraphSentence"||tag==="ItemSentence"||/^Subitem\d+Sentence$/.test(tag)||tag==="ListSentence"||/^Sublist\d+Sentence$/.test(tag))return '<div class="law-sentence">'+children+(text&&!children?escText:"")+'</div>';
+ if(tag==="Sentence"||tag==="Column"||tag==="String"||tag==="Text")return '<span>'+children+(text&&!children?escText:"")+'</span>';
  if(tag==="ArticleTitle"||tag==="ArticleCaption"||tag==="ParagraphNum"||tag==="ItemTitle"||/^Subitem\d+Title$/.test(tag))return "";
  if(tag==="MainProvision"||tag==="SupplProvision"||tag==="Chapter"||tag==="Section"||tag==="Part"||tag==="Subsection")return '<div class="law-group">'+children+'</div>';
  if(tag==="Law"||tag==="LawBody"||tag==="TOC"||tag==="Preamble")return children;
