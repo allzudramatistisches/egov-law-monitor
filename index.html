@@ -58,6 +58,28 @@ h1{font-size:1.3rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}.sub{
 .weekly-search{margin:14px 0;padding:13px;background:#f6f8fb;border:1px solid #d5deea;border-radius:10px}.weekly-search h3{font-size:.98rem;color:#17365d;margin:0 0 9px}.weekly-search-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.weekly-search-controls input,.weekly-search-controls select{width:100%;min-width:0}.weekly-search-controls .full{grid-column:1/-1}.weekly-search-result{border-top:1px solid #dce4ed;padding:11px 2px}.weekly-search-result h4{font-size:.93rem;margin:5px 0;color:#17365d;line-height:1.55}.weekly-search-result .meta{font-size:.77rem;line-height:1.6}.weekly-search-count{font-size:.8rem;color:#526174;margin:8px 0}@media(max-width:520px){.weekly-search-controls{grid-template-columns:1fr}.weekly-search-controls .full{grid-column:auto}}
 
 .law-detail-page{padding:16px;margin-top:2px}.law-detail-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e4e9ef;margin-bottom:14px}.law-detail-toolbar a{color:#174f83;text-decoration:none;font-weight:700}.law-detail-title{font-size:1.35rem;line-height:1.55;margin:8px 0;color:#17365d;overflow-wrap:anywhere}.law-detail-meta{color:#586575;font-size:.88rem;line-height:1.8}.law-detail-section{margin:18px 0;padding:15px 0;border-top:1px solid #e2e8f0}.law-detail-section h3{font-size:1.08rem;margin:0 0 12px;padding-left:10px;border-left:4px solid #315d89}.law-detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.law-detail-fact{background:#f5f7fa;border-radius:8px;padding:10px;min-width:0}.law-detail-fact b{display:block;font-size:.75rem;color:#64748b;margin-bottom:3px}.law-detail-fact span{font-size:.9rem;overflow-wrap:anywhere}.law-revision-card{padding:12px 0;border-bottom:1px solid #e5eaf0}.law-revision-card:last-child{border-bottom:0}.law-detail-page .law-view{margin-top:8px;padding:14px}.law-detail-page .law-article{scroll-margin-top:16px}.law-detail-page .law-provision-text{overflow-wrap:anywhere}@media(max-width:520px){.law-detail-facts{grid-template-columns:1fr}.law-detail-page{padding:13px}}
+
+/* Legal provision typography: hanging indents follow the e-Gov structural hierarchy. */
+.law-paragraph{display:grid;grid-template-columns:1.65em minmax(0,1fr);column-gap:.15em;font-size:.9rem;line-height:1.85;padding:4px 0;align-items:start}
+.law-paragraph:not(.has-num){grid-template-columns:0 minmax(0,1fr)}
+.law-paragraph-num{display:block;white-space:nowrap;text-align:right}
+.law-paragraph-body{min-width:0;overflow-wrap:anywhere}
+.law-item{display:grid;grid-template-columns:2em minmax(0,1fr);column-gap:.2em;align-items:start;margin:5px 0 5px 1.8em;font-size:.9rem;line-height:1.8}
+.law-item-num{display:block;white-space:nowrap;text-align:left}
+.law-item-body{min-width:0;overflow-wrap:anywhere}
+.law-item-depth-1{margin-left:1.25em;grid-template-columns:1.8em minmax(0,1fr)}
+.law-item-depth-2{margin-left:1.15em;grid-template-columns:1.8em minmax(0,1fr)}
+.law-item-depth-3,.law-item-depth-4,.law-item-depth-5,.law-item-depth-6,.law-item-depth-7,.law-item-depth-8,.law-item-depth-9,.law-item-depth-10{margin-left:1.05em;grid-template-columns:1.8em minmax(0,1fr)}
+.law-list,.law-sublist{margin:4px 0 4px 1.6em}
+.law-item-body>.law-item:first-child{margin-top:3px}
+.law-item-body>.law-item:last-child{margin-bottom:3px}
+.law-item-body>.law-item{margin-left:1.1em}
+@media(max-width:520px){
+ .law-paragraph,.law-item{font-size:.91rem;line-height:1.85}
+ .law-item{margin-left:1.35em;grid-template-columns:1.8em minmax(0,1fr)}
+ .law-item-depth-1,.law-item-depth-2,.law-item-depth-3,.law-item-depth-4,.law-item-depth-5,.law-item-depth-6,.law-item-depth-7,.law-item-depth-8,.law-item-depth-9,.law-item-depth-10{margin-left:1em}
+}
+
 /* Prevent long AI-generated URLs and unbroken strings from widening the mobile layout. */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
 main,.panel,.weekly-issue,.weekly-article,.weekly-search,.weekly-search-result{min-width:0;max-width:100%}
@@ -316,37 +338,39 @@ function renderLawNode(n){
  if(!n||typeof n!=="object")return "";
  if(Array.isArray(n))return n.map(renderLawNode).join("");
  const tag=n.tag||"",at=n.attr||{},kids=n.children||[];
- const text=nodeText(kids).trim();
  const childArray=Array.isArray(kids)?kids:[kids];
  const children=childArray.map(renderLawNode).join("");
- const escText=esc(text);
+ const text=nodeText(kids).trim(),escText=esc(text);
  if(tag==="LawTitle")return '<div class="law-title">'+escText+'</div>';
  if(tag==="Article"){
   const raw=String(at.Num||"");
-  const match=raw.match(/^(\\d+)[_-](\\d+)$/);
-  const number=match?"第"+fullWidthDigits(match[1])+"条の"+fullWidthDigits(match[2]):"第"+fullWidthDigits(raw)+"条";
-  const title=childArray.filter(x=>x&&x.tag==="ArticleTitle").map(nodeText).join("").trim()||number;
+  const match=raw.match(/^(\d+)(?:[_-](\d+))*/);
+  const number=raw.split(/[_-]/).filter(Boolean).reduce((a,v,i)=>a+(i?"の":"")+fullWidthDigits(v),"");
+  const title=childArray.filter(x=>x&&x.tag==="ArticleTitle").map(nodeText).join("").trim()||("第"+number+"条");
   const caption=childArray.filter(x=>x&&x.tag==="ArticleCaption").map(nodeText).join("").trim();
   const body=childArray.filter(x=>x&&x.tag!=="ArticleTitle"&&x.tag!=="ArticleCaption").map(renderLawNode).join("");
   return '<section class="law-article">'+(caption?'<div class="law-article-caption">'+esc(caption)+'</div>':"")+'<div class="law-article-title">'+esc(title)+'</div>'+body+'</section>';
  }
  if(tag==="Paragraph"){
   const num=String(at.Num||"1");
+  const label=childArray.filter(x=>x&&x.tag==="ParagraphNum").map(nodeText).join("").trim()|| (num==="1"?"":fullWidthDigits(num));
   const body=childArray.filter(x=>x&&x.tag!=="ParagraphNum").map(renderLawNode).join("");
-  const prefix=num==="1"?"":'<span class="law-paragraph-num">'+fullWidthDigits(num)+'　</span>';
-  return '<div class="law-paragraph">'+prefix+'<span class="law-provision-text">'+body+'</span></div>';
+  return '<div class="law-paragraph'+(label?' has-num':'')+'"><span class="law-paragraph-num">'+(label?esc(label):"")+'</span><div class="law-paragraph-body">'+body+'</div></div>';
  }
- if(tag==="Item"){
-  const num=String(at.Num||"");
-  const title=childArray.filter(x=>x&&x.tag==="ItemTitle").map(nodeText).join("").trim();
-  const body=childArray.filter(x=>x&&x.tag!=="ItemTitle").map(renderLawNode).join("");
-  const itemNum=title||kanjiNumber(num);
-  return '<div class="law-item"><span class="law-item-num">　'+esc(itemNum)+'</span><span class="law-provision-text">'+body+'</span></div>';
+ if(tag==="Item"||/^Subitem\d+$/.test(tag)){
+  const depth=tag==="Item"?0:Number(tag.replace("Subitem",""));
+  const titleTag=tag==="Item"?"ItemTitle":tag+"Title";
+  const sentenceTag=tag==="Item"?"ItemSentence":tag+"Sentence";
+  const label=childArray.filter(x=>x&&x.tag===titleTag).map(nodeText).join("").trim()||String(at.Num||"");
+  const body=childArray.filter(x=>x&&x.tag!==titleTag).map(renderLawNode).join("");
+  return '<div class="law-item law-item-depth-'+depth+'"><span class="law-item-num">'+esc(label)+'</span><div class="law-item-body">'+body+'</div></div>';
  }
- if(tag==="Sentence"||tag==="ParagraphSentence"||tag==="ItemSentence"||tag==="Column"||tag==="String"||tag==="Text")return '<span>'+children+(text&&!children?escText:"")+'</span>';
- if(tag==="ArticleTitle"||tag==="ArticleCaption"||tag==="ParagraphNum"||tag==="ItemTitle")return "";
+ if(tag==="Sentence"||tag==="ParagraphSentence"||tag==="ItemSentence"||/^Subitem\d+Sentence$/.test(tag)||tag==="ListSentence"||/^Sublist\d+Sentence$/.test(tag)||tag==="Column"||tag==="String"||tag==="Text")return '<span>'+children+(text&&!children?escText:"")+'</span>';
+ if(tag==="ArticleTitle"||tag==="ArticleCaption"||tag==="ParagraphNum"||tag==="ItemTitle"||/^Subitem\d+Title$/.test(tag))return "";
  if(tag==="MainProvision"||tag==="SupplProvision"||tag==="Chapter"||tag==="Section"||tag==="Part"||tag==="Subsection")return '<div class="law-group">'+children+'</div>';
  if(tag==="Law"||tag==="LawBody"||tag==="TOC"||tag==="Preamble")return children;
+ if(/^Sublist\d+$/.test(tag))return '<div class="law-sublist">'+children+'</div>';
+ if(tag==="List")return '<div class="law-list">'+children+'</div>';
  if(text&&!children)return '<span class="law-text">'+escText+'</span>';
  if(!children&&typeof n.text==="string")return '<span>'+esc(n.text)+'</span>';
  if(!children&&typeof n.value==="string")return '<span>'+esc(n.value)+'</span>';
