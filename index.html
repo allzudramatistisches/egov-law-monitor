@@ -683,8 +683,9 @@ async function renderLawPage(lawId){
   const currentId=revisions[0]&&revisions[0].law_revision_id||'';
   host.innerHTML='<h1 class="law-detail-title">'+esc(law.law_name||'法令名不明')+'</h1><div class="law-detail-meta">'+esc(law.law_no||'')+'</div><div class="chips"><span class="chip">'+esc(law.law_type||'法令')+'</span><span class="chip">'+esc(statusLabel(law.enforcement_status))+'</span></div><section class="law-detail-section"><h3>基本情報</h3>'+renderLawDetailFacts(law)+'</section><section class="law-detail-section"><h3>改正履歴</h3><div id="law-revisions-list">'+revHtml+'</div></section><section class="law-detail-section"><h3>条文・全文</h3><div class="api-note">最新のリビジョンの条文を表示します。過去時点の条文は、改正履歴から選択できます。</div><div id="detail-lawpage"><div class="detail"><div class="meta">条文を取得しています…</div></div></div></section><section class="law-detail-section"><h3>e-Gov法令検索</h3><a href="'+esc(law.law_url||('https://laws.e-gov.go.jp/law/'+lawId))+'" target="_blank" rel="noopener noreferrer">e-Govで原文・公式情報を確認 ↗</a></section>';
   prepareLawPageRevisionTexts(revisions,host);
-  if(currentId){const b=host.querySelector('#law-revisions-list button[data-rid="'+CSS.escape(currentId)+'"]');if(b)await window.loadRevision('lawpage',currentId,b);else $('detail-lawpage').innerHTML='<div class="detail">最新リビジョンのIDを取得できませんでした。</div>';}
-  else $('detail-lawpage').innerHTML='<div class="detail">条文リビジョンがありません。</div>';
+  prepareLawPageRevisionTexts(revisions,host);
+  const currentBody=$("detail-lawpage");
+  if(currentBody)currentBody.innerHTML='<div class="detail"><div class="meta">各改正時点の条文は、改正履歴の各項目に事前取得して格納しています。ボタンを押すと展開します。</div></div>';
  }catch(e){$('law-detail-loading').textContent='取得エラー';host.innerHTML='<div class="empty error">法令詳細を取得できませんでした：'+esc(e.message)+'</div>';}
 }
 
