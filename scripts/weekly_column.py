@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate a weekly AI law-reform digest from e-Gov update metadata and official sources."""
 import datetime as dt
+import hashlib
 import json
 import os
 import urllib.request
@@ -50,12 +51,17 @@ for item in payload.get("items", []):
         "law_url": item.get("law_url") or ("https://laws.e-gov.go.jp/law/" + item.get("law_id", "") if item.get("law_id") else ""),
     })
 
-# Deduplicate by amendment + affected law, then cap input size.
-dedup = {}
+# One news item per promulgated amending instrument; aggregate affected laws.
+groups = {}
 for c in candidates:
-    key = (c["amend_name"], c["amend_no"], c["law_id"])
-    dedup[key] = c
-candidates = sorted(dedup.values(), key=lambda x: (x["promulgation_date"], x["law_name"]), reverse=True)[:25]
+    key = (c["amend_name"], c["amend_no"]) if (c["amend_name"] or c["amend_no"]) else (c["law_name"], c["law_no"])
+    if key not in groups:
+        groups[key] = dict(c)
+        groups[key]["affected_laws"] = []
+    affected = {"law_name": c["law_name"], "law_no": c["law_no"], "law_id": c["law_id"], "law_url": c["law_url"]}
+    if affected not in groups[key]["affected_laws"]:
+        groups[key]["affected_laws"].append(affected)
+candidates = sorted(groups.values(), key=lambda x: (x["promulgation_date"], x["amend_name"]), reverse=True)[:25]
 
 if not candidates:
     print("No substantive-looking update candidates in the last seven days; keeping existing archive.")
@@ -75,6 +81,7 @@ schema = {
                 "properties": {
                     "title": {"type": "string"},
                     "importance": {"type": "string", "enum": ["高", "中"]},
+                    "tags": {"type": "array", "items": {"type": "string", "enum": ["地方自治・地方行政","行政手続・行政救済","社会保障・福祉","税・財政","情報・個人情報","公務員・労務","防災・危機管理","こども・教育","環境・都市政策","経済・産業","刑事・司法","その他"]}, "minItems": 1, "uniqueItems": True},
                     "law_name": {"type": "string"},
                     "amendment_name": {"type": "string"},
                     "amendment_url": {"type": "string"},
@@ -100,7 +107,7 @@ schema = {
                         }
                     }
                 },
-                "required": ["title", "importance", "law_name", "amendment_name", "amendment_url", "promulgation_date", "enforcement_date", "overview", "background", "legal_effect", "local_government_impact", "checks", "fact_status", "analysis_caveat", "sources"]
+                "required": ["title", "importance", "tags", "law_name", "amendment_name", "amendment_url", "promulgation_date", "enforcement_date", "overview", "background", "legal_effect", "local_government_impact", "checks", "fact_status", "analysis_caveat", "sources"]
             }
         }
     },
@@ -112,8 +119,8 @@ instructions = """あなたは日本法・地方自治体実務を専門とす�
 必ずWeb検索で官報、e-Gov法令検索、所管府省、国会の一次資料を優先して確認してください。
 一次資料で裏付けられない事項は断定せず「確認できない」と記載してください。
 更新日と公布日を混同しないでください。公布日・施行日が空欄なら「API掲載情報では確認できない」としてください。
-候補の中から法的・政策的重要性と自治体実務への影響を評価し、重要なものを最大5件選んでください。該当が少なければ無理に5件にしないでください。重要な改正がなければarticlesを空配列にしてください。
-各記事では、確認できた事実、改正趣旨（公的資料に記載がある場合のみ）、法的分析、自治体実務への示唆を区別してください。
+候補の中から法的・政策的重要性と自治体実務への影響を評価し、重要なものを最大5件選んでください。該当が少なければ無理に5件にしないでください。重要な改正がなければarticlesを空配列にしてください。原則として公布された改正法令1件につきニュース1件とし、同じ改正法令が複数法令を改正する場合も分割せず1件にまとめてください。候補データのaffected_lawsを参照してください。
+各記事には次の固定分野タグから1つ以上を選びtagsに設定してください：地方自治・地方行政、行政手続・行政救済、社会保障・福祉、税・財政、情報・個人情報、公務員・労務、防災・危機管理、こども・教育、環境・都市政策、経済・産業、刑事・司法、その他。自由記述タグは禁止し、重要度とは独立して分類してください。各記事では、確認できた事実、改正趣旨（公的資料に記載がある場合のみ）、法的分析、自治体実務への示唆を区別してください。
 法令本文を確認できない場合、法的効果を創作せず、その旨を明示してください。
 sourcesには実際に参照した一次資料URLのみを記載してください。URLを推測・捏造しないでください。
 各記事のamendment_urlには、改正法令そのもののe-Gov法令検索の個別法令ページURLを必ず設定してください。必ずWeb検索で法令名・法令番号を照合し、URLが実在し対象法令と一致することを確認してください。URLは https://laws.e-gov.go.jp/law/ で始まる個別法令ページに限ります。確認できない場合は空文字列にしてください。官報PDFや改正対象法令のURLを代用してはいけません。
@@ -164,6 +171,9 @@ for article in generated.get("articles", []):
     if not (isinstance(amendment_url, str) and amendment_url.startswith("https://laws.e-gov.go.jp/law/")):
         amendment_url = ""
     article["amendment_url"] = amendment_url
+    basis = article.get("amendment_name") or article.get("amendment_url") or article.get("title", "")
+    article["article_id"] = hashlib.sha256(basis.encode("utf-8")).hexdigest()[:16]
+    article["tags"] = [tag for tag in article.get("tags", []) if tag in ["地方自治・地方行政","行政手続・行政救済","社会保障・福祉","税・財政","情報・個人情報","公務員・労務","防災・危機管理","こども・教育","環境・都市政策","経済・産業","刑事・司法","その他"]] or ["その他"]
     article["ai_generated"] = True
     article["disclaimer"] = "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
 
