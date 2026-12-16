@@ -43,9 +43,11 @@
 <body>
 <header><h1>法令改正モニター</h1><div class="sub">e-Gov法令全件の検索・閲覧と改正情報の確認</div></header>
 <main>
-<nav class="top-tabs" aria-label="メインメニュー"><button id="tab-news" type="button" aria-selected="true">法令改正ニュース</button><button id="tab-search" type="button" aria-selected="false">法令検索</button></nav>
+<nav class="top-tabs" aria-label="メインメニュー"><button id="tab-news" type="button" aria-selected="true">法令改正ニュース</button><button id="tab-schedule" type="button" aria-selected="false">施行スケジュール</button><button id="tab-search" type="button" aria-selected="false">法令検索</button></nav>
 <div id="news-mode-content">
 <section class="panel" id="weekly-columns-panel"><h2 style="font-size:1.05rem;margin:0 0 8px">週刊・法令改正ウォッチ</h2><div class="meta">AIが公的資料を確認し、重要な法令改正を選定・解説します。</div><div id="weekly-columns"><div class="empty">コラムを読み込んでいます…</div></div><div id="weekly-archive"></div><div class="api-note">AIによる自動生成記事です。法令本文・官報・所管府省の資料を必ず確認してください。</div></section>
+</div>
+<div id="schedule-mode-content" hidden>
 <section class="panel" id="spotlight-panel">
  <h2 style="font-size:1.05rem;margin:0 0 10px">施行スケジュール</h2>
  <div class="meta" id="spotlight-caption">今月・来月に施行される法令。リストは施行日の新しい順です。</div>
@@ -522,8 +524,9 @@ async function loadWeeklyColumns(){
   archiveHost.innerHTML=older.length?'<details class="weekly-archive"><summary>バックナンバー（'+older.length+'週分）</summary><div class="weekly-archive-list">'+older.map(issue=>'<details class="weekly-archive-issue"><summary>'+esc(issue.period||issue.id||"週刊号")+'</summary>'+renderWeeklyIssue(issue)+'</details>').join("")+'</div></details>':'<div class="weekly-archive-empty">バックナンバーはまだありません。次回以降の週次更新で蓄積されます。</div>';
  }catch(e){host.innerHTML='<div class="empty">週刊コラムを読み込めませんでした。</div>';archiveHost.innerHTML=""}
 }
-function setPageMode(next){pageMode=next;$("news-mode-content").hidden=next!=="news";$("search-mode-content").hidden=next!=="search";$("tab-news").setAttribute("aria-selected",String(next==="news"));$("tab-search").setAttribute("aria-selected",String(next==="search"));}
+function setPageMode(next){pageMode=next;$("news-mode-content").hidden=next!=="news";$("schedule-mode-content").hidden=next!=="schedule";$("search-mode-content").hidden=next!=="search";$("tab-news").setAttribute("aria-selected",String(next==="news"));$("tab-schedule").setAttribute("aria-selected",String(next==="schedule"));$("tab-search").setAttribute("aria-selected",String(next==="search"));}
 $("tab-news").addEventListener("click",()=>setPageMode("news"));
+$("tab-schedule").addEventListener("click",()=>setPageMode("schedule"));
 $("tab-search").addEventListener("click",()=>setPageMode("search"));
 $("mode-updates").addEventListener("click",()=>{mode="updates";render()});
 $("mode-catalog").addEventListener("click",()=>{mode="catalog";render()});
