@@ -552,7 +552,7 @@ window.compareRevision=async function(i,newId,oldId,button){
 };
 window.loadRevision=async function(i,id,button){
  const box=$("detail-"+i),target=box.querySelector(".detail");
- const host=button?.closest(".rev")||target;
+ const host=button?.closest(".rev, .law-revision-card")||target;
  let node=host.querySelector(".revision-output");
  if(node&&node.dataset.revisionId===id&&node.style.display!=="none"){node.style.display="none";if(button)button.setAttribute("aria-expanded","false");return}
  if(!node){node=document.createElement("div");node.className="revision-output"}
