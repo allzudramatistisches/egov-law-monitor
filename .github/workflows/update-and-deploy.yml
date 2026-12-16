@@ -8,7 +8,8 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "17 18 * * *"
+    - cron: "17 18 * * *" # Daily data refresh: 03:17 JST
+    - cron: "0 0 * * 4" # Weekly column: Thursday 09:00 JST
   push:
     branches: [main]
     paths:
@@ -35,18 +36,19 @@ jobs:
       - name: Fetch e-Gov updates
         run: python scripts/update.py
       - name: Generate weekly AI law reform column
-        if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 4') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.2-sol
           GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_column.py
       - name: Save generated weekly column archive
         if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date -u -d '+9 hours' +%u)" != "1" ]; then
-            echo 'Not Monday in JST; no weekly archive to save.'
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$GITHUB_EVENT_SCHEDULE" != "0 0 * * 4" ]; then
+            echo 'Not the Thursday 09:00 JST weekly run; no weekly archive to save.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
