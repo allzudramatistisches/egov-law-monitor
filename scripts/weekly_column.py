@@ -12,6 +12,12 @@ UPDATES = Path("data/updates.json")
 OUT = Path("data/columns/index.json")
 JST = dt.timezone(dt.timedelta(hours=9))
 today = dt.datetime.now(JST).date()
+if os.getenv("GITHUB_EVENT_NAME") == "schedule" and today.weekday() != 0:
+    print("Weekly column runs on Mondays only; skipping.")
+    raise SystemExit(0)
+if os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" and os.getenv("FORCE_WEEKLY", "").lower() != "true":
+    print("Manual run requested without generate_weekly=true; skipping.")
+    raise SystemExit(0)
 start = today - dt.timedelta(days=6)
 
 if not os.getenv("OPENAI_API_KEY"):
