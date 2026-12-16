@@ -1,0 +1,185 @@
+{
+  "updated_at": "2026-12-16T12:55:12+09:00",
+  "issues": [
+    {
+      "id": "2026-12-16",
+      "period": "2026年12月10日～12月16日（e-Gov更新日ベース）",
+      "generated_at": "2026-12-16T12:55:12+09:00",
+      "editorial_note": "入力候補から、自治体実務への影響と政策上の重要性を踏まえて5件を選定。同じ改正法令に由来する更新は1件にまとめた。更新日は掲載対象を選ぶ基準であり、公布日・施行日とは異なる。2026年12月16日時点の確認に基づくAI生成記事であり、法律相談・個別案件への法的助言ではない。",
+      "articles": [
+        {
+          "title": "小規模市町村の包括的な福祉支援：国・都道府県の交付金算定を具体化",
+          "importance": "高",
+          "law_name": "社会福祉法施行令ほか",
+          "amendment_name": "社会福祉法施行令等の一部を改正する政令（令和8年政令第369号）",
+          "promulgation_date": "2026年12月2日",
+          "enforcement_date": "2027年4月1日",
+          "overview": "小規模市町村地域支援連携協働体制整備事業について、国・都道府県の交付金の対象費用と算定方法を定める。官報で公布日と附則の施行日を確認した。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261202/20261202g00261/pdf/20261202g00261full00010088.pdf))",
+          "background": "厚生労働省は、改正法の趣旨として、人口減少などで分野ごとの人員確保が難しい小規模市町村でも、相談支援や地域づくりを分野横断で実施できるようにすることを挙げている。 ([mhlw.go.jp](https://www.mhlw.go.jp/content/12000000/001769370.pdf?utm_source=openai#page=4))",
+          "legal_effect": "実施年度の事業費と基準年度の実績を用いる算定方法を設ける。介護保険特別会計が勘定区分されている場合は、保険事業勘定から一般会計に繰り入れる。また、一定の既登録の准介護福祉士には、改正前の規定を引き続き適用する。 ([mhlw.go.jp](https://www.mhlw.go.jp/hourei/doc/hourei/H261202Q0010.pdf))",
+          "local_government_impact": "導入を検討する市町村では、福祉・介護・財政部門で、開始予定年度の前々年度の事業費を分野別に整理し、2027年度予算案と会計間の繰入れを照合しておきたい。 ([mhlw.go.jp](https://www.mhlw.go.jp/hourei/doc/hourei/H261202Q0010.pdf))",
+          "checks": [
+            "対象となる市町村の要件と、国・都道府県それぞれの交付手続を確認する。",
+            "基準年度の費用実績、寄附金等の控除、厚生労働大臣が定める算定方法を確認する。 ([mhlw.go.jp](https://www.mhlw.go.jp/hourei/doc/hourei/H261202Q0010.pdf))"
+          ],
+          "fact_status": "官報と厚生労働省資料で本文・附則を確認。候補にある生活保護法施行令、医療法施行令等の直接改正は、第369号の本文では確認できない。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261202/20261202g00261/pdf/20261202g00261full00010088.pdf))",
+          "analysis_caveat": "個別自治体の対象該当性や交付額は、この政令だけでは確定しない。",
+          "sources": [
+            {
+              "label": "官報・2026年12月2日号外第261号",
+              "url": "https://www.kanpo.go.jp/20261202/20261202g00261/pdf/20261202g00261full00010088.pdf"
+            },
+            {
+              "label": "厚生労働省・改正政令本文と制定理由",
+              "url": "https://www.mhlw.go.jp/hourei/doc/hourei/H261202Q0010.pdf"
+            },
+            {
+              "label": "厚生労働省・改正法の概要",
+              "url": "https://www.mhlw.go.jp/content/12000000/001769370.pdf#page=4"
+            }
+          ],
+          "ai_generated": true,
+          "disclaimer": "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
+        },
+        {
+          "title": "5月23日～9月30日の豪雨・暴風雨を激甚災害に指定",
+          "importance": "高",
+          "law_name": "令和八年五月二十三日から九月三十日までの間の豪雨及び暴風雨による災害についての激甚災害並びにこれに対し適用すべき措置の指定に関する政令（令和8年政令第364号）",
+          "amendment_name": "該当なし（新規制定）",
+          "promulgation_date": "2026年12月2日",
+          "enforcement_date": "2026年12月2日",
+          "overview": "2026年5月23日から9月30日までの前線による豪雨と、政令に列挙された台風による暴風雨の災害を激甚災害に指定した。候補データの更新日は12月16日だが、公布・施行はいずれも12月2日。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261202/20261202g00261/20261202g002610000f.html))",
+          "background": "防災庁によると、対象には8月の千葉豪雨や北陸地方の大雨、9月の東海地方や宮崎県の大雨などが含まれる。 ([bousai.go.jp](https://www.bousai.go.jp/pdf/261202.pdf))",
+          "legal_effect": "公共土木施設や農地等の災害復旧への財政援助・補助の特例、公立社会教育施設の復旧補助、小災害債の元利償還金の基準財政需要額への算入など、激甚災害法に基づく措置を指定した。 ([bousai.go.jp](https://www.bousai.go.jp/pdf/261202.pdf))",
+          "local_government_impact": "被災自治体では、災害原因、施設区分、復旧事業費を事業ごとに整理し、通常の国庫負担・補助、激甚災害の特例、小災害債のどれが適用されるかを財政部門と照合したい。 ([bousai.go.jp](https://www.bousai.go.jp/pdf/261202.pdf))",
+          "checks": [
+            "被災日だけでなく、原因となった前線・台風が政令の対象か確認する。",
+            "事業別の適用要件、査定資料、申請期限を所管部局に確認する。"
+          ],
+          "fact_status": "官報で公布を、防災庁資料に収録された政令本文・附則で指定範囲、措置、施行日を確認した。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261202/20261202g00261/20261202g002610000f.html))",
+          "analysis_caveat": "激甚災害への指定だけで個別事業の採択や補助率が決まるわけではない。防災庁資料の過去平均を個別事業の見込率として用いない。 ([bousai.go.jp](https://www.bousai.go.jp/pdf/261202.pdf))",
+          "sources": [
+            {
+              "label": "官報・2026年12月2日号外第261号",
+              "url": "https://www.kanpo.go.jp/20261202/20261202g00261/20261202g002610000f.html"
+            },
+            {
+              "label": "防災庁・公布資料、政令本文、適用措置の概要",
+              "url": "https://www.bousai.go.jp/pdf/261202.pdf"
+            }
+          ],
+          "ai_generated": true,
+          "disclaimer": "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
+        },
+        {
+          "title": "こども性暴力防止法を公益通報の対象法律に追加",
+          "importance": "高",
+          "law_name": "公益通報者保護法別表第八号の法律を定める政令",
+          "amendment_name": "公益通報者保護法別表第八号の法律を定める政令の一部を改正する政令（令和8年政令第368号）",
+          "promulgation_date": "2026年12月2日",
+          "enforcement_date": "2026年12月25日",
+          "overview": "学校設置者等及び民間教育保育等事業者による児童対象性暴力等の防止等のための措置に関する法律（令和6年法律第69号）を、公益通報者保護法の対象法律に追加する。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261202/20261202g00261/pdf/20261202g00261full00010088.pdf))",
+          "background": "消費者庁は、児童対象性暴力等防止法を対象法律に追加するための改正であり、公益通報者保護制度そのものの仕組みや要件を変更するものではないと説明している。 ([public-comment.e-gov.go.jp](https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000324962))",
+          "legal_effect": "同法の刑罰対象行為など、公益通報者保護法上の通報対象事実に当たり、所定の要件を満たす通報が保護の対象となり得る。消費者庁は、犯罪事実確認書の不正取得や虚偽表示を例示している。 ([public-comment.e-gov.go.jp](https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000324962))",
+          "local_government_impact": "教育委員会、保育所管課、公益通報窓口で、職員からの内部通報と、権限を有する行政機関として受ける外部通報を区別し、受付後の振り分けと秘密保持の手順を点検したい。 ([public-comment.e-gov.go.jp](https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000324962))",
+          "checks": [
+            "対象法律一覧と窓口案内を12月25日施行に合わせて更新する。",
+            "通報者を特定できる情報の共有範囲と、児童の安全確保に必要な初動を確認する。"
+          ],
+          "fact_status": "官報で追加対象と施行日を確認。12月16日公布の同名政令（第378号）とは別の改正。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261202/20261202g00261/pdf/20261202g00261full00010088.pdf))",
+          "analysis_caveat": "同法に関する相談や申出がすべて公益通報に該当するわけではない。個別に通報内容、通報先、保護要件を確認する。 ([public-comment.e-gov.go.jp](https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000324962))",
+          "sources": [
+            {
+              "label": "官報・2026年12月2日号外第261号（13頁）",
+              "url": "https://www.kanpo.go.jp/20261202/20261202g00261/pdf/20261202g00261full00010088.pdf#page=13"
+            },
+            {
+              "label": "消費者庁・意見募集結果と制度の説明",
+              "url": "https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000324962"
+            },
+            {
+              "label": "官報・別件の第378号を掲載した2026年12月16日号外第271号",
+              "url": "https://www.kanpo.go.jp/20261216/20261216g00271/20261216g002710000f.html"
+            }
+          ],
+          "ai_generated": true,
+          "disclaimer": "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
+        },
+        {
+          "title": "JOGMEC法改正を公布：資源輸送への出資とCO₂回収・輸送・貯蔵への支援",
+          "importance": "中",
+          "law_name": "独立行政法人エネルギー・金属鉱物資源機構法、特別会計に関する法律、エネルギーの使用の合理化及び非化石エネルギーへの転換等に関する法律",
+          "amendment_name": "独立行政法人エネルギー・金属鉱物資源機構法の一部を改正する法律（令和8年法律第94号）",
+          "promulgation_date": "2026年12月16日",
+          "enforcement_date": "本則の具体日はAPI掲載情報では確認できない。国会資料では、原則として公布から3か月以内の政令指定日、一部は公布日。 ([shugiin.go.jp](https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/houan/g22209013.htm))",
+          "overview": "官報で第94号の公布を確認。国会資料では、JOGMECの出資対象に石油・天然ガスの輸送などを加え、CO₂の回収・輸送・貯蔵に係る助成金交付業務を追加する。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261216/20261216g00271/20261216g002710000f.html))",
+          "background": "国会提出時の理由は、国際情勢の変化を踏まえ、エネルギー・金属鉱産物の安定供給に向けて国内企業の資源確保を支援すること。 ([shugiin.go.jp](https://www.shugiin.go.jp/internet/itdb_gian.nsf/HTML/gian/honbun/houan/g22209013.htm?utm_source=openai))",
+          "legal_effect": "国会資料で確認できる制度の中心は、JOGMECの出資・助成業務の範囲の拡大。公布法の本文は直接照合できておらず、関連法を含む条文ごとの最終文言は確認できない。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261216/20261216g00271/20261216g002710000f.html))",
+          "local_government_impact": "CO₂回収・輸送・貯蔵の案件を抱える自治体は、事業者への情報提供に備え、国の交付基準やJOGMECの公募条件を追うとよい。自治体自身が交付対象となるかは確認できない。 ([sangiin.go.jp.id201100.cas.iijcdn.jp](https://www.sangiin.go.jp.id201100.cas.iijcdn.jp/japanese/joho1/kousei/gian/222/meisai/m222080222013.htm?utm_source=openai))",
+          "checks": [
+            "官報で公布法本文、施行期日政令、条項別の経過措置を照合する。",
+            "事業者に案内する前に、交付対象者、対象経費、公募時期を確認する。"
+          ],
+          "fact_status": "公布日・法律番号は官報目次で確認。制度概要は国会資料に基づく。本則の具体日を定める政令は確認できない。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261216/20261216g00271/20261216g002710000f.html))",
+          "analysis_caveat": "URL内の日付は施行期日政令の代わりにならない。助成の対象や採択を見込んだ案内は、正式な交付基準の確認後に行う。",
+          "sources": [
+            {
+              "label": "官報・2026年12月16日号外第271号",
+              "url": "https://www.kanpo.go.jp/20261216/20261216g00271/20261216g002710000f.html"
+            },
+            {
+              "label": "衆議院・法律案本文と提出理由",
+              "url": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/houan/g22209013.htm"
+            },
+            {
+              "label": "参議院・議案情報と要旨",
+              "url": "https://www.sangiin.go.jp.id201100.cas.iijcdn.jp/japanese/joho1/kousei/gian/222/meisai/m222080222013.htm"
+            }
+          ],
+          "ai_generated": true,
+          "disclaimer": "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
+        },
+        {
+          "title": "原油等の安定輸送：計画認定・交付金・納付金の制度を新設",
+          "importance": "中",
+          "law_name": "経済産業省設置法、独立行政法人エネルギー・金属鉱物資源機構法",
+          "amendment_name": "原油等の安定的な輸送の確保のための指定水路の利用の合理化に関する法律（令和8年法律第92号）",
+          "promulgation_date": "2026年12月9日",
+          "enforcement_date": "原則の具体日はAPI掲載情報では確認できない（公布から6か月以内の政令指定日）。納付金徴収等の一部は2028年4月1日、経過措置の政令委任規定は2026年12月9日。 ([laws.e-gov.go.jp](https://laws.e-gov.go.jp/law/508AC0000000092/20270608_000000000000000?utm_source=openai))",
+          "overview": "原油精製業者等が作成する指定水路利用合理化計画を国が認定し、認定事業者への交付金と、その費用に充てる納付金の仕組みを設ける。入力候補の関連法の更新日は12月11日・15日だが、新法の公布日は12月9日。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261209/20261209g00266/20261209g002660000f.html))",
+          "background": "政府の提出理由は、原油等の供給をめぐる国際情勢の変化に対応し、指定水路の通過が困難になったときの石油製品の供給への影響を軽減すること。 ([clb.go.jp](https://www.clb.go.jp/recent-laws/diet_bill/detail/id%3D5363?utm_source=openai))",
+          "legal_effect": "経済産業大臣が計画を認定し、JOGMECが交付金交付などの促進業務を担う。納付金の徴収等は後段階で施行する。衆議院掲載の法案では、附則にJOGMECの業務・区分経理と経済産業省設置法の関係規定の整備がある。 ([laws.e-gov.go.jp](https://laws.e-gov.go.jp/law/508AC0000000092/20280401_000000000000000?utm_source=openai))",
+          "local_government_impact": "自治体が認定・徴収を担う制度ではない。製油所や石油物流拠点のある自治体では、防災・産業部門が、既存の燃料供給協定や事業者との連絡体制を点検する際の参考となる。 ([laws.e-gov.go.jp](https://laws.e-gov.go.jp/law/508AC0000000092/20280401_000000000000000?utm_source=openai))",
+          "checks": [
+            "原則施行日を定める政令と、実施指針・交付規程の公表を確認する。",
+            "2028年4月1日施行の納付金徴収等と、先行する計画認定・交付金関係の規定を区別する。 ([laws.e-gov.go.jp](https://laws.e-gov.go.jp/law/508AC0000000092/20270608_000000000000000?utm_source=openai))"
+          ],
+          "fact_status": "公布は官報、制度の本文と段階施行はe-Govで確認。原則の具体日を定める政令は確認できない。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261209/20261209g00266/20261209g002660000f.html))",
+          "analysis_caveat": "この法律は自治体への優先供給や、自治体を交付先とする支援を定めるものではない。燃料供給協定上の取扱いは別に確認する。 ([laws.e-gov.go.jp](https://laws.e-gov.go.jp/law/508AC0000000092/20280401_000000000000000?utm_source=openai))",
+          "sources": [
+            {
+              "label": "官報・2026年12月9日号外第266号",
+              "url": "https://www.kanpo.go.jp/20261209/20261209g00266/20261209g002660000f.html"
+            },
+            {
+              "label": "e-Gov法令検索・法律本文と附則",
+              "url": "https://laws.e-gov.go.jp/law/508AC0000000092/20280401_000000000000000"
+            },
+            {
+              "label": "衆議院・法律案本文（関係法改正を含む）",
+              "url": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/honbun/houan/g22209011.htm"
+            },
+            {
+              "label": "内閣法制局・法律案の提出理由",
+              "url": "https://www.clb.go.jp/recent-laws/diet_bill/detail/id%3D5363"
+            }
+          ],
+          "ai_generated": true,
+          "disclaimer": "本記事はAIが公的資料等を基に自動生成した参考情報です。法令本文・官報・所管府省の資料を必ず確認してください。"
+        }
+      ],
+      "source_candidates": 25,
+      "model": "gpt-6.2-sol"
+    }
+  ]
+}
