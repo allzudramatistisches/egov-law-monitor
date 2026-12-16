@@ -42,6 +42,12 @@
 .weekly-archive-empty{font-size:.82rem;color:#657184;margin-top:10px}
 
 .weekly-search{margin:14px 0;padding:13px;background:#f6f8fb;border:1px solid #d5deea;border-radius:10px}.weekly-search h3{font-size:.98rem;color:#17365d;margin:0 0 9px}.weekly-search-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.weekly-search-controls input,.weekly-search-controls select{width:100%;min-width:0}.weekly-search-controls .full{grid-column:1/-1}.weekly-search-result{border-top:1px solid #dce4ed;padding:11px 2px}.weekly-search-result h4{font-size:.93rem;margin:5px 0;color:#17365d;line-height:1.55}.weekly-search-result .meta{font-size:.77rem;line-height:1.6}.weekly-search-count{font-size:.8rem;color:#526174;margin:8px 0}@media(max-width:520px){.weekly-search-controls{grid-template-columns:1fr}.weekly-search-controls .full{grid-column:auto}}
+
+/* Prevent long AI-generated URLs and unbroken strings from widening the mobile layout. */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main,.panel,.weekly-issue,.weekly-article,.weekly-search,.weekly-search-result{min-width:0;max-width:100%}
+.weekly-article p,.weekly-article li,.weekly-article .weekly-meta,.weekly-article .weekly-date,.weekly-article .weekly-source,.weekly-article .api-note,.weekly-issue .notice,.weekly-search-result .meta{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.weekly-article a,.weekly-article code{overflow-wrap:anywhere;word-break:break-all}
 </style>
 </head>
 <body>
