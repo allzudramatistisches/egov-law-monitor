@@ -95,6 +95,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Check LIBRA v3 Python syntax
+        run: python -m py_compile scripts/libra_v3_demo.py
       - name: Generate one LIBRA v3 demonstration article
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
