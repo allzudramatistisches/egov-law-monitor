@@ -205,7 +205,11 @@ def ask(stage, model, instructions, payload, schema, max_output,
             {"type": x.get("type"), "status": x.get("status")}
             for x in result.get("output", [])
         ], ensure_ascii=False))
-        raise RuntimeError(stage + " incomplete: " + str(result.get("status"))\n                           + "; max_output_tokens=" + str(max_output)\n                           + "; incomplete_details=" + json.dumps(result.get("incomplete_details"), ensure_ascii=False))
+        raise RuntimeError(
+            stage + " incomplete: " + str(result.get("status"))
+            + "; max_output_tokens=" + str(max_output)
+            + "; incomplete_details=" + json.dumps(result.get("incomplete_details"), ensure_ascii=False)
+        )
     output = "".join(
         part.get("text", "")
         for item in result.get("output", []) if item.get("type") == "message"
