@@ -4,7 +4,18 @@ import datetime as dt, hashlib, json, os, re, urllib.request, urllib.error
 from pathlib import Path
 
 API="https://api.openai.com/v1/responses"
-MODEL=os.getenv("OPENAI_MODEL","gpt-6.2-sol")
+RESEARCH_MODEL=os.getenv("LIBRA_RESEARCH_MODEL","gpt-6.1-terra")
+DRAFT_MODEL=os.getenv("LIBRA_DRAFT_MODEL","gpt-6-luna")
+REVIEW_MODEL=os.getenv("LIBRA_REVIEW_MODEL","gpt-6.1-terra")
+RATES={"gpt-6.2-sol":(2.00,10.00),"gpt-6.1-terra":(1.00,5.00),"gpt-6-luna":(0.10,0.50)}
+STATE=Path(".libra_v3_state")
+BUDGET_FILE=STATE/"budget.json"
+MONTHLY_BUDGET_USD=float(os.getenv("LIBRA_MONTHLY_BUDGET_USD","6.00"))
+RUN_BUDGET_USD=float(os.getenv("LIBRA_RUN_BUDGET_USD","0.50"))
+INITIAL_SPENT_USD=float(os.getenv("LIBRA_INITIAL_SPENT_USD","0.00"))
+WEB_SEARCH_CALL_USD=0.01/1000
+RESERVE_MULTIPLIER=1.25
+run_spend=0.0
 JST=dt.timezone(dt.timedelta(hours=9))
 today=dt.datetime.now(JST).date()
 if os.getenv("GITHUB_EVENT_NAME")=="schedule" and (os.getenv("GITHUB_EVENT_SCHEDULE")!="0 0 * * 3" or today.weekday()!=2):
@@ -54,33 +65,79 @@ research_schema={"type":"object","additionalProperties":False,"properties":{
 draft_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article}},"required":["articles"]}
 review_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article},"review_summary":{"type":"string"}},"required":["articles","review_summary"]}
 
-def ask(name,instructions,input_data,schema,search=True):
-    p={"model":MODEL,"instructions":instructions,"input":input_data,"reasoning":{"effort":"high"},
-       "text":{"format":{"type":"json_schema","name":name,"strict":True,"schema":schema}},"max_output_tokens":16000}
-    if search: p["tools"]=[{"type":"web_search"}]; p["include"]=["web_search_call.action.sources"]
-    req=urllib.request.Request(API,data=json.dumps(p,ensure_ascii=False).encode(),headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"})
+def load_budget():
+    month=today.strftime("%Y-%m")
+    try: data=json.loads(BUDGET_FILE.read_text(encoding="utf-8"))
+    except (OSError,json.JSONDecodeError): data=None
+    if not data or data.get("month")!=month:
+        seed=INITIAL_SPENT_USD if month=="2026-12" else 0.0
+        data={"month":month,"monthly_budget_usd":MONTHLY_BUDGET_USD,"spent_usd":seed,"runs":[]}
+        BUDGET_FILE.parent.mkdir(parents=True,exist_ok=True)
+        BUDGET_FILE.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    return data
+
+budget=load_budget()
+
+def ask(name,instructions,input_data,schema,model,max_output_tokens,search=False,max_tool_calls=0):
+    global run_spend
+    if model not in RATES: raise RuntimeError("No pricing entry for model "+model)
+    input_text=input_data if isinstance(input_data,str) else json.dumps(input_data,ensure_ascii=False)
+    input_rate,output_rate=RATES[model]
+    reserve=(len(instructions)+len(input_text))*input_rate*1.25/1_000_000
+    reserve+=max_output_tokens*output_rate/1_000_000
+    if search: reserve+=max_tool_calls*WEB_SEARCH_CALL_USD
+    reserve*=RESERVE_MULTIPLIER
+    month_left=MONTHLY_BUDGET_USD-float(budget.get("spent_usd",0))
+    run_left=RUN_BUDGET_USD-run_spend
+    if reserve>month_left or reserve>run_left:
+        raise RuntimeError("Budget guard stopped before "+name+": reserve USD "+str(round(reserve,4))+
+            ", month left USD "+str(round(month_left,4))+", run left USD "+str(round(run_left,4)))
+    p={"model":model,"instructions":instructions,"input":input_text,
+       "reasoning":{"effort":"medium"},
+       "text":{"format":{"type":"json_schema","name":name,"strict":True,"schema":schema}},
+       "max_output_tokens":max_output_tokens}
+    if search:
+        p["tools"]=[{"type":"web_search","search_context_size":"low"}]
+        p["max_tool_calls"]=max_tool_calls
+        p["include"]=["web_search_call.action.sources"]
+    req=urllib.request.Request(API,data=json.dumps(p,ensure_ascii=False).encode(),
+       headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"})
     try:
-        with urllib.request.urlopen(req,timeout=240) as r:
-            result=json.loads(r.read().decode())
+        with urllib.request.urlopen(req,timeout=240) as r: result=json.loads(r.read().decode())
     except urllib.error.HTTPError as exc:
         detail=exc.read().decode("utf-8",errors="replace")
-        print(f"OpenAI API error in stage {name}: HTTP {exc.code}: {detail[:12000]}")
-        raise RuntimeError(f"OpenAI API request failed in stage {name} with HTTP {exc.code}") from exc
-    if result.get("status")!="completed": raise RuntimeError(name+" incomplete: "+str(result.get("status")))
+        print("OpenAI API error",name,exc.code,detail[:5000])
+        raise RuntimeError(name+" failed with HTTP "+str(exc.code)) from exc
+    usage=result.get("usage") or {}
+    input_tokens=int(usage.get("input_tokens",0) or 0)
+    output_tokens=int(usage.get("output_tokens",0) or 0)
+    searches=sum(1 for x in result.get("output",[]) if x.get("type")=="web_search_call")
+    cost=input_tokens*input_rate*1.25/1_000_000+output_tokens*output_rate/1_000_000+searches*WEB_SEARCH_CALL_USD
+    run_spend+=cost
+    budget["spent_usd"]=round(float(budget.get("spent_usd",0))+cost,8)
+    budget.setdefault("runs",[]).append({"at":dt.datetime.now(JST).isoformat(timespec="seconds"),
+        "stage":name,"model":model,"cost_usd":round(cost,8),"usage":usage,"web_search_calls":searches})
+    budget["runs"]=budget["runs"][-100:]
+    BUDGET_FILE.parent.mkdir(parents=True,exist_ok=True)
+    BUDGET_FILE.write_text(json.dumps(budget,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("Usage",name,"USD",round(cost,5),"month",round(budget["spent_usd"],4),"/",MONTHLY_BUDGET_USD)
+    if result.get("status")!="completed":
+        print("Incomplete details:",json.dumps(result.get("incomplete_details"),ensure_ascii=False))
+        raise RuntimeError(name+" incomplete: "+str(result.get("status")))
     out="".join(part.get("text","") for item in result.get("output",[]) if item.get("type")=="message" for part in item.get("content",[]) if part.get("type")=="output_text")
     if not out: raise RuntimeError(name+" returned no output")
     return json.loads(out)
 
 research_prompt="""あなたは日本法・立法過程・自治体実務を専門とするニュース編集デスク。候補はe-Gov更新情報であり、更新情報だけで内容を確定しない。Web検索で官報、e-Gov法令検索、内閣法制局、国会、所管府省の一次資料を調査する。直近7日以内に公布された法律を優先し、不足時は直近30日まで拡張。原則、法律（新法・改正法）をニュース対象とし、政省令は重要な制度変更に不可欠な場合に限る。最大3件を選び、弱い候補で数合わせしない。3件未満なら不足数と理由をeditorial_noteに記し、未調査コラムを捏造しない。同じテーマの過去記事を繰り返さず、新しい施行段階・制度運用の動きがある場合だけ再掲。公布日・施行日・更新日、改正対象法令・改正法令を混同せず、段階施行を区別。公式に確認できた背景、条文上の効果、分析を区別。URLは実在・内容一致を確認し、参照した一次資料だけを出力。日本語で。"""
 research=ask("editorial_research",research_prompt,
-"基準日："+today.isoformat()+"\n直近7日："+start7.isoformat()+"～"+today.isoformat()+"\n拡張30日："+start30.isoformat()+"～"+today.isoformat()+"\n既掲載記事："+json.dumps([a.get("title","") for issue in json.loads(Path("data/columns/index.json").read_text(encoding="utf-8")).get("issues",[]) for a in issue.get("articles",[])][:100] if Path("data/columns/index.json").exists() else [],ensure_ascii=False)+"\n候補データ："+json.dumps(candidates,ensure_ascii=False),research_schema)
+"基準日："+today.isoformat()+"\n直近7日："+start7.isoformat()+"～"+today.isoformat()+"\n拡張30日："+start30.isoformat()+"～"+today.isoformat()+"\n既掲載記事："+json.dumps([a.get("title","") for issue in json.loads(Path("data/columns/index.json").read_text(encoding="utf-8")).get("issues",[]) for a in issue.get("articles",[])][:100] if Path("data/columns/index.json").exists() else [],ensure_ascii=False)+"\n候補データ："+json.dumps(candidates,ensure_ascii=False),research_schema,RESEARCH_MODEL,9000,True,4)
 if not research["selected_stories"]: print("No publishable stories; archive unchanged."); raise SystemExit(0)
 
 draft_prompt="""あなたは法令・政治・行政を扱う新聞記者。調査資料だけを基礎に、見出し・リード・本文・結びを備えた自然で読みやすい新聞記事を書く。行政文書や論文の文体、項目の羅列は避ける。冒頭で重要な変化を伝え、改正前後、背景、法的仕組み、社会・自治体への影響を順序立てて説明する。確認済み事実は簡潔に書き、分析・見通しは必要箇所だけ区別。断定を避けるためだけの冗長な留保はしない。不明点を補わず本文に自然に明示する。自治体への影響が限定的ならその旨を書く。本文は概ね500～900字、重要度に応じ短くてよい。資料にないURLを創作しない。"""
-draft=ask("newspaper_draft",draft_prompt,json.dumps(research,ensure_ascii=False),draft_schema,False)
+draft=ask("newspaper_draft",draft_prompt,json.dumps(research,ensure_ascii=False),draft_schema,DRAFT_MODEL,7000,False)
 
 review_prompt="""あなたは独立した法令ファクトチェッカー。調査資料と記事を突き合わせ、法令名・番号・公布日・施行日・条項・経過措置・改正前後・改正理由・自治体への影響・出典URLをWeb検索も用いて再確認する。誤りは修正し、根拠のない記述は削除するか未確認と明記。参照して確認できたURLだけを残す。複数の施行日を一つにまとめない。文体は新聞記事の読みやすさを維持し、行政文書調にしない。verification_noteに確認範囲と残る不確実性を簡潔に記載。"""
-checked=ask("independent_fact_review",review_prompt,json.dumps({"research":research,"draft":draft},ensure_ascii=False),review_schema)
+checked=ask("independent_fact_review",review_prompt,json.dumps({"research":research,"draft":draft},ensure_ascii=False),review_schema,REVIEW_MODEL,7000,True,2)
 articles=[]
 for a in checked.get("articles",[]):
     a["sources"]=[s for s in a.get("sources",[]) if isinstance(s.get("url"),str) and s["url"].startswith("https://")]
@@ -109,7 +166,7 @@ if len(articles)<3 and pool_path.exists():
 if not articles: raise RuntimeError("No publishable news or verified stock columns.")
 issue={"id":today.isoformat(),"period":research.get("period") or (start7.isoformat()+"～"+today.isoformat()),
 "generated_at":dt.datetime.now(JST).isoformat(timespec="seconds"),"editorial_note":research.get("editorial_note","")+" ／ "+checked.get("review_summary",""),
-"articles":articles,"source_candidates":len(candidates),"model":MODEL,"pipeline":"research-draft-review-v2"}
+"articles":articles,"source_candidates":len(candidates),"models":{"research":RESEARCH_MODEL,"draft":DRAFT_MODEL,"review":REVIEW_MODEL},"pipeline":"research-draft-review-v2"}
 archive=[x for x in archive if x.get("id")!=issue["id"]]; archive.insert(0,issue)
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps({"updated_at":issue["generated_at"],"issues":archive[:52]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
