@@ -101,7 +101,7 @@ jobs:
           python-version: '3.x'
       - name: Determine monthly budget cache key
         id: budget-month
-        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        run: echo "month=$(TZ=Asia/Tokyo date +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore LIBRA v3 budget and stage checkpoints
         id: libra-cache
         uses: actions/cache/restore@v4
@@ -147,7 +147,7 @@ jobs:
     steps:
       - name: Determine monthly budget cache key
         id: budget-month
-        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        run: echo "month=$(TZ=Asia/Tokyo date +%Y-%m)" >> "$GITHUB_OUTPUT"
       - name: Restore LIBRA v3 budget ledger
         uses: actions/cache/restore@v4
         with:
