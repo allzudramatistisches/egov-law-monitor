@@ -30,8 +30,9 @@ RATES = {
     "gpt-6-luna": (0.10, 0.50),
 }
 WEB_SEARCH_CALL_USD = 0.01 / 1000
-MONTHLY_BUDGET_USD = float(os.getenv("LIBRA_MONTHLY_BUDGET_USD", "5.50"))
-RUN_BUDGET_USD = float(os.getenv("LIBRA_RUN_BUDGET_USD", "0.65"))
+MONTHLY_BUDGET_USD = float(os.getenv("LIBRA_MONTHLY_BUDGET_USD", "6.00"))
+RUN_BUDGET_USD = float(os.getenv("LIBRA_RUN_BUDGET_USD", "0.50"))
+INITIAL_SPENT_USD = float(os.getenv("LIBRA_INITIAL_SPENT_USD", "0.00"))
 RESERVE_MULTIPLIER = 1.25
 
 def obj(properties):
@@ -102,8 +103,12 @@ def load_budget():
     month = TODAY.strftime("%Y-%m")
     data = read_json(BUDGET_FILE)
     if not data or data.get("month") != month:
+        # Bootstrap the current month from the already-visible Platform
+        # analytics total. The seed applies only to December 2026.
+        seed = INITIAL_SPENT_USD if month == "2026-12" else 0.0
         data = {"month": month, "monthly_budget_usd": MONTHLY_BUDGET_USD,
-                "spent_usd": 0.0, "runs": []}
+                "spent_usd": seed, "runs": [],
+                "bootstrap_note": "December 2026 seeded from user-provided Platform analytics."}
         write_json(BUDGET_FILE, data)
     return data
 
@@ -127,8 +132,9 @@ def record_usage(stage, model, response):
     input_tokens = int(usage.get("input_tokens", 0) or 0)
     output_tokens = int(usage.get("output_tokens", 0) or 0)
     searches = sum(1 for x in response.get("output", []) if x.get("type") == "web_search_call")
-    # All input tokens are charged at the uncached rate, intentionally conservative.
-    cost = input_tokens * inp_rate / 1_000_000
+    # Charge input at 1.25x standard to conservatively cover cache writes;
+    # this avoids understating cost when cache-write usage is reported separately.
+    cost = input_tokens * inp_rate * 1.25 / 1_000_000
     cost += output_tokens * out_rate / 1_000_000
     cost += searches * WEB_SEARCH_CALL_USD
     run_spend += cost
@@ -336,7 +342,7 @@ result = {
         "run_budget_usd": RUN_BUDGET_USD,
         "run_spent_estimate_usd": round(run_spend, 6),
         "requests": run_usage,
-        "pricing_basis": "Standard token rates; input charged at uncached rates.",
+        "pricing_basis": "Standard token rates; input charged at 1.25x to conservatively cover cache writes.",
     },
 }
 write_json(OUT, result)
