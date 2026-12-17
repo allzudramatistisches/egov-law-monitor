@@ -40,6 +40,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Check Python syntax for AI pipelines
+        run: python -m py_compile scripts/libra_v3_demo.py scripts/weekly_article_pipeline.py
       - name: Fetch e-Gov updates
         run: python scripts/update.py
       - name: Determine monthly budget cache key for weekly article
