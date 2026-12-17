@@ -164,7 +164,7 @@ jobs:
           retention-days: 14
 
   libra-v3-budget-cache-keepalive:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' && github.event.schedule != '0 0 * * 3'
     runs-on: ubuntu-latest
     concurrency:
       group: libra-v3-budget-${{ github.repository }}
