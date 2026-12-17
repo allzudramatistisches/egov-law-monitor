@@ -166,7 +166,7 @@ if len(articles)<3 and pool_path.exists():
 if not articles: raise RuntimeError("No publishable news or verified stock columns.")
 issue={"id":today.isoformat(),"period":research.get("period") or (start7.isoformat()+"～"+today.isoformat()),
 "generated_at":dt.datetime.now(JST).isoformat(timespec="seconds"),"editorial_note":research.get("editorial_note","")+" ／ "+checked.get("review_summary",""),
-"articles":articles,"source_candidates":len(candidates),"models":{"research":RESEARCH_MODEL,"draft":DRAFT_MODEL,"review":REVIEW_MODEL},"pipeline":"research-draft-review-v2"}
+"articles":articles,"source_candidates":len(candidates),"model":"mixed-tier","models":{"research":RESEARCH_MODEL,"draft":DRAFT_MODEL,"review":REVIEW_MODEL},"pipeline":"research-draft-review-v2"}
 archive=[x for x in archive if x.get("id")!=issue["id"]]; archive.insert(0,issue)
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps({"updated_at":issue["generated_at"],"issues":archive[:52]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
