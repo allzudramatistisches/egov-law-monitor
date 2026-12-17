@@ -40,20 +40,50 @@ research_schema = obj({
     "uncertainties": arr(string),
     "sources": arr(source_schema),
 })
+concept_schema = obj({
+    "concept": string,
+    "meaning": string,
+    "legal_basis": string,
+    "requirements_and_effects": string,
+    "relationship_to_other_concepts": string,
+    "why_distinction_matters": string,
+    "municipal_practical_significance": string,
+})
+mechanism_step_schema = obj({
+    "step": string,
+    "legal_or_administrative_basis": string,
+    "effect": string,
+})
 analysis_schema = obj({
     "central_legal_issue": string,
     "legal_analysis": arr(string),
     "relationship_to_other_laws": arr(string),
     "legislative_fact_assessment": string,
     "municipal_practice_assessment": string,
+    "concepts_to_distinguish": arr(concept_schema),
+    "制度_mechanism_steps": arr(mechanism_step_schema),
+    "problems_addressed_by_amendment": arr(string),
+    "problems_not_resolved_by_amendment": arr(string),
     "counterpoints_and_limits": arr(string),
     "open_questions": arr(string),
+})
+outline_item_schema = obj({
+    "section": string,
+    "reader_question": string,
+    "key_explanation": string,
+    "evidence_to_use": arr(string),
+    "transition_to_next_section": string,
 })
 plan_schema = obj({
     "target_reader": string,
     "article_thesis": string,
     "editorial_angle": string,
+    "opening_problem": string,
+    "explanatory_sequence": arr(outline_item_schema),
     "outline": arr(string),
+    "concepts_to_distinguish": arr(concept_schema),
+    "why_distinction_matters": arr(string),
+    "practical_implications": arr(string),
     "must_explain": arr(string),
     "exclude_or_qualify": arr(string),
     "target_body_chars": string,
@@ -71,6 +101,9 @@ review_schema = obj({
     "score": {"type": "integer"},
     "pass": {"type": "boolean"},
     "fact_check": arr(string),
+    "readability_checks": arr(string),
+    "conceptual_explanation_checks": arr(string),
+    "municipal_practice_checks": arr(string),
     "editorial_critique": arr(string),
     "remaining_uncertainties": arr(string),
     "review_summary": string,
@@ -147,8 +180,10 @@ print("Stage 1/5 research completed")
 analysis = ask(
     "libra_v3_legal_analysis",
     """あなたは自治体法務・地方財政法制・立法過程を専門とする法制度分析担当者。調査資料を批判的に読み、条文の文言と制度構造から法的効果を分析する。
-単なる要約を避け、改正前後の規範の差、地方債原則との関係、特例の射程、対象経費・対象団体の限定、国・自治体間の財政責任、将来負担を論じる。
-立法事実については、政府の説明、国会審議での説明、客観的に確認された事実を区別する。根拠がない場合は断定しない。反対方向の評価や限界も検討する。""",
+単なる要約を避け、改正前後の規範の差、原則と例外、特例の射程、対象経費・対象団体の限定、国・自治体間の財政責任、将来負担を論じる。
+制度を説明するときは、制度の目的、適用要件、手続、法的効果、費用・責任の帰属を可能な限り分けて整理する。複数の概念を区別する場合は、各概念の意味・法的根拠・要件・効果・相互関係を説明し、なぜ区別する必要があるのか、その区別が自治体の判断や実務にどう影響するのかまで分析する。
+制度の仕組みが複数段階から成る場合は、発生から手続、効果、後年度負担までの流れを段階的に示す。
+立法事実については、政府の説明、国会審議での説明、客観的に確認された事実を区別する。根拠がない場合は断定しない。改正によって解決される問題と、解決されない問題を区別し、反対方向の評価や限界も検討する。""",
     {"topic": TOPIC, "research_dossier": research},
     analysis_schema, web_search=False, max_tokens=10000
 )
@@ -157,8 +192,10 @@ print("Stage 2/5 legal analysis completed")
 plan = ask(
     "libra_v3_editorial_plan",
     """あなたは法制度を扱う専門メディアの編集長。調査資料と法制度分析を踏まえ、執筆前の編集企画を作る。
-この記事で読者に伝える中心命題を一つに絞る。単なる改正内容の列挙ではなく、なぜ制度変更が必要とされ、法体系の中で何が変わり、自治体実務にどのような意味があるかを伝える。
-読者は自治体職員、法務担当者、政策・法律に関心を持つ一般読者。記事の論理展開を設計し、資料にない論点を無理に盛り込まない。本文は日本語でおおむね1,800～2,800字を目標とし、内容に応じて調整する。""",
+この記事で読者に伝える中心命題を一つに絞る。改正条文の列挙から始めず、まず改正前の制度・行政需要・政策課題を示し、読者が「なぜ改正が必要なのか」を理解できる導入を設計する。その後、改正前の仕組み、改正の契機、条文上の変更、既存法体系との関係、自治体実務への影響、制度の限界という順序を基本に、読者の理解が自然に進む構成を作る。
+読者は自治体職員、法務担当者、政策・法律に関心を持つ一般読者。専門用語を使う場合は、初出時に意味を説明する。概念を区別する場合は、各概念の説明、相互関係、区別する理由、区別によって読者が判断できるようになることを企画段階で明示する。「AとBは異なる」と述べるだけの説明を許容しない。
+各節について、読者が抱く問い、その問いへの回答、根拠資料、次節への論理的なつながりを設計する。自治体実務への影響は、予算編成、契約、許認可、給付、徴収、起債、会計処理、組織間連携等の具体的な業務に結び付ける。ただし資料から導けない影響を創作しない。
+本文は日本語でおおむね1,800～2,800字を目標とし、内容に応じて調整する。""",
     {"topic": TOPIC, "research_dossier": research, "legal_analysis": analysis},
     plan_schema, web_search=False, max_tokens=6000
 )
@@ -166,10 +203,13 @@ print("Stage 3/5 editorial plan completed")
 
 draft = ask(
     "libra_v3_newspaper_article",
-    """あなたは法制度・政治・行政を扱う専門新聞の記者。編集企画に忠実に、完成度の高い日本語記事を書く。
-本文は原則1,800～2,800字を目標とする。単なる箇条書きや行政文書調を避け、見出し、リード、複数段落の本文、結びを備えた自然な新聞記事にする。
-本文では、①改正前の制度、②改正の契機・政策的背景、③条文上の変更と法的効果、④地方財政法等の関連制度との関係、⑤自治体実務への影響、⑥制度の限界・今後の論点を、企画に応じて論理的に展開する。
-確認済み事実、法的分析、評価を混同しない。資料にない立法理由、数値、制度運用、効果を創作しない。URLは調査資料にあるものだけを使う。重複や水増しを避け、専門用語は読者が理解できるよう説明する。""",
+    """あなたは法制度・政治・行政を扱う専門新聞の記者。編集企画に忠実に、読者が制度の仕組みと改正の意味を理解できる完成度の高い日本語記事を書く。
+本文は原則1,800～2,800字を目標とする。単なる箇条書きや行政文書調を避け、具体的な問題提起を含むリード、意味のある小見出し、論理的につながる複数段落、制度の意義と限界を示す結びを備えた自然な新聞記事にする。
+説明は原則として、①改正前に存在した行政上・制度上の問題、②改正の契機と政策的背景、③改正前の制度の仕組み、④条文上の変更と法的効果、⑤既存法令・制度との関係、⑥自治体実務への具体的影響、⑦改正で解決されない課題、の順に展開する。ただし題材に応じて最適な順序に調整する。
+概念を区別するときは、区別を提示するだけで終わらせない。それぞれの意味・根拠・要件・効果を説明し、両者の関係を示したうえで、区別することが読者の理解や自治体の判断にどのような実益をもたらすかを説明する。
+制度の説明では、目的、対象、要件、手続、法的効果、費用負担・責任の帰属を混同しない。制度が複数段階から成る場合は、誰が、いつ、何を行い、その結果どうなるのかを順序立てて説明する。
+自治体実務への影響は、予算編成、契約、許認可、給付、徴収、起債、会計処理、組織間連携等の具体的業務に接続する。法令上直接生じる効果と、実務上想定される対応・示唆を明確に区別する。
+確認済み事実、法的分析、評価を混同しない。資料にない立法理由、数値、制度運用、効果を創作しない。URLは調査資料にあるものだけを使う。重複や水増しを避ける一方、制度理解に必要な説明を削らない。""",
     {"topic": TOPIC, "research_dossier": research, "legal_analysis": analysis, "editorial_plan": plan},
     article_schema, web_search=False, max_tokens=12000
 )
@@ -178,9 +218,10 @@ print("Stage 4/5 article draft completed")
 review = ask(
     "libra_v3_independent_editorial_review",
     """あなたは執筆者とは独立した法令ファクトチェッカー兼編集審査者。Web検索で官報、e-Gov法令本文、国会資料、所管府省資料を再確認し、調査資料・法制度分析・編集企画・記事を照合する。
-法令名・法律番号・公布日・施行日・条文番号・改正前後・対象経費・対象団体・附則・経過措置・地方財政法との関係を確認する。出典URLが実在し、主張を裏付けるか確認する。
-さらに、中心命題の明確さ、分析の深さ、論理の飛躍、説明不足、自治体実務との接続、文章の読みやすさ、重複・冗長さを審査する。
-誤りや根拠不足は修正し、修正後の記事全文を返す。確認できない主張は削除または限定する。scoreは100点満点。重大な法的誤り、根拠のない断定、出典不整合があればpass=false。掲載基準は80点以上かつ重大な問題なし。記事を短くまとめ直さず、必要な説明を維持する。""",
+法令名・法律番号・公布日・施行日・条文番号・改正前後・対象経費・対象団体・附則・経過措置・関連法令との関係を一次資料で確認する。出典URLが実在し、リンク先の原文が記事中の具体的な主張を裏付けるか確認する。資料名だけが挙げられ、URLや該当箇所を追跡できない場合は、根拠確認済みと扱わない。
+さらに、中心命題の明確さ、読者の理解順序、制度説明の十分性、論理の飛躍、概念を区別した後の各概念の説明、区別する実益の説明、自治体実務との接続、文章の読みやすさ、重複・冗長さを審査する。
+特に次を確認する。①問題提起から改正内容へ自然につながるか。②原則・例外・対象・要件・手続・効果が整理されているか。③区別された概念それぞれの意味と相互関係が説明されているか。④その区別がなぜ必要で、読者の理解や実務判断に何をもたらすかが説明されているか。⑤自治体実務への影響が具体的かつ根拠に即しているか。⑥改正で解決する問題と解決しない問題が区別されているか。
+誤りや根拠不足は修正し、修正後の記事全文を返す。確認できない主張は削除または限定する。記事を短くまとめ直さず、制度理解に必要な説明を維持する。scoreは100点満点とし、法的正確性・根拠の追跡可能性・説明の論理性・読者の理解可能性を評価する。重大な法的誤り、根拠のない断定、出典不整合があればpass=false。掲載基準は80点以上かつ重大な問題なし。""",
     {"topic": TOPIC, "research_dossier": research, "legal_analysis": analysis, "editorial_plan": plan, "draft_article": draft},
     review_schema, web_search=True, max_tokens=14000
 )
