@@ -12,6 +12,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_libra_v3_check:
+        description: 'Run API-free LIBRA v3 code and schema checks'
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "17 18 * * *" # Daily data refresh: 03:17 JST
     - cron: "0 0 * * 3" # Weekly column: Wednesday 09:00 JST
@@ -30,7 +35,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   update:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_demo && !inputs.generate_weekly) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && !inputs.generate_weekly && (inputs.run_libra_v3_demo || inputs.run_libra_v3_check)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -110,6 +115,21 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  libra-v3-offline-check:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check LIBRA v3 Python syntax
+        run: python -m py_compile scripts/libra_v3_demo.py scripts/test_libra_v3_offline.py
+      - name: Run API-free LIBRA v3 structural tests
+        run: python scripts/test_libra_v3_offline.py
 
   libra-v3-demo:
     if: github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_demo
