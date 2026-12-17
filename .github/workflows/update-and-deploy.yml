@@ -42,15 +42,38 @@ jobs:
           python-version: "3.x"
       - name: Fetch e-Gov updates
         run: python scripts/update.py
+      - name: Determine monthly budget cache key for weekly article
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        id: weekly-budget-month
+        run: echo "month=$(TZ=Asia/Tokyo date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Restore shared LIBRA monthly budget
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        uses: actions/cache/restore@v4
+        with:
+          path: .libra_v3_state
+          key: libra-v3-state-${{ steps.weekly-budget-month.outputs.month }}-weekly-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            libra-v3-state-${{ steps.weekly-budget-month.outputs.month }}-
       - name: Generate weekly AI law reform column
         if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: gpt-6.2-sol
+          LIBRA_MONTHLY_BUDGET_USD: "6.00"
+          LIBRA_RUN_BUDGET_USD: "0.50"
+          LIBRA_INITIAL_SPENT_USD: "5.15"
+          LIBRA_RESEARCH_MODEL: gpt-6.1-terra
+          LIBRA_DRAFT_MODEL: gpt-6-luna
+          LIBRA_REVIEW_MODEL: gpt-6.1-terra
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_article_pipeline.py
+      - name: Save shared LIBRA monthly budget after weekly article
+        if: always() && (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3' || github.event_name == 'workflow_dispatch' && inputs.generate_weekly) && hashFiles('.libra_v3_state/budget.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .libra_v3_state
+          key: libra-v3-state-${{ steps.weekly-budget-month.outputs.month }}-weekly-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save generated weekly column archive
         if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         run: |
