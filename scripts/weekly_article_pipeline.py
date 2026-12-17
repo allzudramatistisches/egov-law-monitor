@@ -25,7 +25,10 @@ for x in source.get("items",[]):
     if key not in groups: groups[key]=dict(c,affected_laws=[])
     affected={"law_name":c["law_name"],"law_no":c["law_no"],"law_id":c["law_id"],"law_url":c["law_url"]}
     if affected not in groups[key]["affected_laws"]: groups[key]["affected_laws"].append(affected)
-candidates=sorted(groups.values(),key=lambda x:(not x["within_seven_days"],x["promulgation_date"]),reverse=False)[:40]
+candidates=list(groups.values())
+candidates.sort(key=lambda x:x["promulgation_date"],reverse=True)
+candidates.sort(key=lambda x:not x["within_seven_days"])
+candidates=candidates[:40]
 if not candidates: print("No candidates in 30-day window; archive unchanged."); raise SystemExit(0)
 
 TAGS=["地方自治・地方行政","行政手続・行政救済","社会保障・福祉","税・財政","情報・個人情報","公務員・労務","防災・危機管理","こども・教育","環境・都市政策","経済・産業","刑事・司法","その他"]
@@ -40,7 +43,7 @@ article={"type":"object","additionalProperties":False,"properties":{
 "required":["story_type","title","importance","tags","law_name","amendment_name","amendment_url","promulgation_date","enforcement_date","lead","body","ending","sources","verification_note"]}
 research_schema={"type":"object","additionalProperties":False,"properties":{
 "period":{"type":"string"},"editorial_note":{"type":"string"},
-"selected_stories":{"type":"array","items":{"type":"object","additionalProperties":False,"properties":{
+"selected_stories":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":False,"properties":{
 "story_type":{"type":"string","enum":["NEWS","COLUMN"]},"importance":{"type":"string","enum":["高","中"]},"tags":{"type":"array","items":{"type":"string","enum":TAGS},"minItems":1},
 "headline_angle":{"type":"string"},"law_name":{"type":"string"},"amendment_name":{"type":"string"},"amendment_url":{"type":"string"},
 "promulgation_date":{"type":"string"},"enforcement_date":{"type":"string"},"facts":{"type":"array","items":{"type":"string"}},
@@ -48,7 +51,7 @@ research_schema={"type":"object","additionalProperties":False,"properties":{
 "unknowns":{"type":"array","items":{"type":"string"}},"sources":{"type":"array","items":source_item}},
 "required":["story_type","importance","tags","headline_angle","law_name","amendment_name","amendment_url","promulgation_date","enforcement_date","facts","background","legal_effect","public_or_local_impact","unknowns","sources"]}}},
 "required":["period","editorial_note","selected_stories"]}
-draft_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","items":article}},"required":["articles"]}
+draft_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article}},"required":["articles"]}
 review_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","items":article},"review_summary":{"type":"string"}},"required":["articles","review_summary"]}
 
 def ask(name,instructions,input_data,schema,search=True):
@@ -64,7 +67,7 @@ def ask(name,instructions,input_data,schema,search=True):
 
 research_prompt="""あなたは日本法・立法過程・自治体実務を専門とするニュース編集デスク。候補はe-Gov更新情報であり、更新情報だけで内容を確定しない。Web検索で官報、e-Gov法令検索、内閣法制局、国会、所管府省の一次資料を調査する。直近7日以内に公布された法律を優先し、不足時は直近30日まで拡張。原則、法律（新法・改正法）をニュース対象とし、政省令は重要な制度変更に不可欠な場合に限る。最大3件を選び、弱い候補で数合わせしない。3件未満なら不足数と理由をeditorial_noteに記し、未調査コラムを捏造しない。同じテーマの過去記事を繰り返さず、新しい施行段階・制度運用の動きがある場合だけ再掲。公布日・施行日・更新日、改正対象法令・改正法令を混同せず、段階施行を区別。公式に確認できた背景、条文上の効果、分析を区別。URLは実在・内容一致を確認し、参照した一次資料だけを出力。日本語で。"""
 research=ask("editorial_research",research_prompt,
-"基準日："+today.isoformat()+"\n直近7日："+start7.isoformat()+"～"+today.isoformat()+"\n拡張30日："+start30.isoformat()+"～"+today.isoformat()+"\n候補データ："+json.dumps(candidates,ensure_ascii=False),research_schema)
+"基準日："+today.isoformat()+"\n直近7日："+start7.isoformat()+"～"+today.isoformat()+"\n拡張30日："+start30.isoformat()+"～"+today.isoformat()+"\n既掲載記事："+json.dumps([a.get("title","") for issue in json.loads(Path("data/columns/index.json").read_text(encoding="utf-8")).get("issues",[]) for a in issue.get("articles",[])][:100] if Path("data/columns/index.json").exists() else [],ensure_ascii=False)+"\n候補データ："+json.dumps(candidates,ensure_ascii=False),research_schema)
 if not research["selected_stories"]: print("No publishable stories; archive unchanged."); raise SystemExit(0)
 
 draft_prompt="""あなたは法令・政治・行政を扱う新聞記者。調査資料だけを基礎に、見出し・リード・本文・結びを備えた自然で読みやすい新聞記事を書く。行政文書や論文の文体、項目の羅列は避ける。冒頭で重要な変化を伝え、改正前後、背景、法的仕組み、社会・自治体への影響を順序立てて説明する。確認済み事実は簡潔に書き、分析・見通しは必要箇所だけ区別。断定を避けるためだけの冗長な留保はしない。不明点を補わず本文に自然に明示する。自治体への影響が限定的ならその旨を書く。本文は概ね500～900字、重要度に応じ短くてよい。資料にないURLを創作しない。"""
