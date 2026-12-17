@@ -3,7 +3,12 @@ on:
   workflow_dispatch:
     inputs:
       generate_weekly:
-        description: 'Generate the weekly AI column now (test run)'
+        description: 'Generate the weekly AI column now (publishes to the site)'
+        required: false
+        type: boolean
+        default: false
+      run_libra_v3_demo:
+        description: 'Run one non-publishing LIBRA v3 editorial demo'
         required: false
         type: boolean
         default: false
@@ -25,6 +30,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   update:
+    if: !(github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_demo && !inputs.generate_weekly)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -79,3 +85,29 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  libra-v3-demo:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_demo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check LIBRA v3 Python syntax
+        run: python -m py_compile scripts/libra_v3_demo.py
+      - name: Generate one LIBRA v3 demonstration article
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.2-sol
+        run: python scripts/libra_v3_demo.py
+      - name: Upload non-public LIBRA v3 review artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: libra-v3-editorial-demo
+          path: artifacts/libra-v3-demo.json
+          if-no-files-found: ignore
+          retention-days: 14
