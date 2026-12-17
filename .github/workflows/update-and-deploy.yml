@@ -137,3 +137,27 @@ jobs:
           path: artifacts/libra-v3-demo.json
           if-no-files-found: ignore
           retention-days: 14
+
+  libra-v3-budget-cache-keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: libra-v3-budget-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - name: Determine monthly budget cache key
+        id: budget-month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Restore LIBRA v3 budget ledger
+        uses: actions/cache/restore@v4
+        with:
+          path: .libra_v3_state
+          key: libra-v3-state-${{ steps.budget-month.outputs.month }}-keepalive-${{ github.run_id }}
+          restore-keys: |
+            libra-v3-state-${{ steps.budget-month.outputs.month }}-
+      - name: Refresh LIBRA v3 budget cache retention
+        if: hashFiles('.libra_v3_state/budget.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .libra_v3_state
+          key: libra-v3-state-${{ steps.budget-month.outputs.month }}-keepalive-${{ github.run_id }}
