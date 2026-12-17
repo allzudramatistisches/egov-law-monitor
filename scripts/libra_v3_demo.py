@@ -247,7 +247,7 @@ print("Budget USD", budget["spent_usd"], "/", MONTHLY_BUDGET_USD,
 # 1. Research: one bounded primary-source research pass.
 research = cached("research")
 if research:
-    print("Stage 1/4 restored from checkpoint")
+    print("Stage 1/5 restored from checkpoint")
 else:
     research = ask(
         "libra_v3_research", MODELS["research"],
@@ -262,7 +262,7 @@ else:
         research_schema, 6000, True, 4,
     )
     checkpoint("research", research)
-print("Stage 1/4 completed")
+print("Stage 1/5 completed")
 
 # 2. Legal analysis: keep the analytical output separate from editorial planning.
 analysis = cached("legal_analysis")
