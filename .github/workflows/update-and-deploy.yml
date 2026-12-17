@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
