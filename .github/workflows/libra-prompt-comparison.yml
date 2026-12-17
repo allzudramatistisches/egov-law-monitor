@@ -16,7 +16,7 @@ jobs:
           python-version: "3.x"
       - name: Generate old and revised drafts (exactly two API calls)
         env:
-          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: gpt-6.2-sol
         run: python scripts/libra_prompt_comparison.py
       - name: Upload comparison results
