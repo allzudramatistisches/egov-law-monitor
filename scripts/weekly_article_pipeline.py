@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Three-stage researched newspaper-style weekly law reform article pipeline."""
-import datetime as dt, hashlib, json, os, re, urllib.request
+import datetime as dt, hashlib, json, os, re, urllib.request, urllib.error
 from pathlib import Path
 
 API="https://api.openai.com/v1/responses"
@@ -35,7 +35,7 @@ TAGS=["地方自治・地方行政","行政手続・行政救済","社会保障�
 source_item={"type":"object","additionalProperties":False,"properties":{"label":{"type":"string"},"url":{"type":"string"}},"required":["label","url"]}
 article={"type":"object","additionalProperties":False,"properties":{
 "story_type":{"type":"string","enum":["NEWS","COLUMN"]},"title":{"type":"string"},"importance":{"type":"string","enum":["高","中"]},
-"tags":{"type":"array","items":{"type":"string","enum":TAGS},"minItems":1,"uniqueItems":True},
+"tags":{"type":"array","items":{"type":"string","enum":TAGS},"minItems":1},
 "law_name":{"type":"string"},"amendment_name":{"type":"string"},"amendment_url":{"type":"string"},
 "promulgation_date":{"type":"string"},"enforcement_date":{"type":"string"},
 "lead":{"type":"string"},"body":{"type":"string"},"ending":{"type":"string"},
@@ -59,7 +59,13 @@ def ask(name,instructions,input_data,schema,search=True):
        "text":{"format":{"type":"json_schema","name":name,"strict":True,"schema":schema}},"max_output_tokens":16000}
     if search: p["tools"]=[{"type":"web_search"}]; p["include"]=["web_search_call.action.sources"]
     req=urllib.request.Request(API,data=json.dumps(p,ensure_ascii=False).encode(),headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"})
-    with urllib.request.urlopen(req,timeout=240) as r: result=json.loads(r.read().decode())
+    try:
+        with urllib.request.urlopen(req,timeout=240) as r:
+            result=json.loads(r.read().decode())
+    except urllib.error.HTTPError as exc:
+        detail=exc.read().decode("utf-8",errors="replace")
+        print(f"OpenAI API error in stage {name}: HTTP {exc.code}: {detail[:12000]}")
+        raise RuntimeError(f"OpenAI API request failed in stage {name} with HTTP {exc.code}") from exc
     if result.get("status")!="completed": raise RuntimeError(name+" incomplete: "+str(result.get("status")))
     out="".join(part.get("text","") for item in result.get("output",[]) if item.get("type")=="message" for part in item.get("content",[]) if part.get("type")=="output_text")
     if not out: raise RuntimeError(name+" returned no output")
