@@ -70,6 +70,7 @@ for schema, required in required_fields.items():
           "不足=" + repr(sorted(required - actual)))
 
 check("旧統合スキーマなし", assignment_value("package_schema") is None)
+check("法制度分析の出力上限8,000", "analysis_schema, 8000," in source)
 check("チェックポイントv5", '"v5"' in source and "checkpoints" in source)
 check("予算上限ガード", "if reserve > month_left or reserve > run_left:" in source)
 check("予算超過前にAPI停止", "No API request was sent." in source)
