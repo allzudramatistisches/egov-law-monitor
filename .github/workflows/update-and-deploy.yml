@@ -3,17 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       generate_weekly:
-        description: 'Generate the weekly AI column now (publishes to the site)'
-        required: false
-        type: boolean
-        default: false
-      run_libra_v3_demo:
-        description: 'Run one non-publishing LIBRA v3 editorial demo'
-        required: false
-        type: boolean
-        default: false
-      run_libra_v3_check:
-        description: 'Run API-free LIBRA v3 code and schema checks'
+        description: 'Generate the weekly AI column now (test run)'
         required: false
         type: boolean
         default: false
@@ -35,7 +25,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   update:
-    if: ${{ !(github.event_name == 'workflow_dispatch' && !inputs.generate_weekly && (inputs.run_libra_v3_demo || inputs.run_libra_v3_check)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -45,42 +34,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Check Python syntax for AI pipelines
-        run: python -m py_compile scripts/libra_v3_demo.py scripts/weekly_article_pipeline.py
       - name: Fetch e-Gov updates
         run: python scripts/update.py
-      - name: Determine monthly budget cache key for weekly article
-        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
-        id: weekly-budget-month
-        run: echo "month=$(TZ=Asia/Tokyo date +%Y-%m)" >> "$GITHUB_OUTPUT"
-      - name: Restore shared LIBRA monthly budget
-        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
-        uses: actions/cache/restore@v4
-        with:
-          path: .libra_v3_state
-          key: libra-v3-state-${{ steps.weekly-budget-month.outputs.month }}-weekly-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            libra-v3-state-${{ steps.weekly-budget-month.outputs.month }}-
       - name: Generate weekly AI law reform column
         if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          LIBRA_MONTHLY_BUDGET_USD: "6.00"
-          LIBRA_RUN_BUDGET_USD: "0.50"
-          LIBRA_INITIAL_SPENT_USD: "5.15"
-          LIBRA_RESEARCH_MODEL: gpt-6.1-terra
-          LIBRA_DRAFT_MODEL: gpt-6-luna
-          LIBRA_REVIEW_MODEL: gpt-6.1-terra
+          OPENAI_MODEL: gpt-6.2-sol
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_article_pipeline.py
-      - name: Save shared LIBRA monthly budget after weekly article
-        if: always() && (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3' || github.event_name == 'workflow_dispatch' && inputs.generate_weekly) && hashFiles('.libra_v3_state/budget.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .libra_v3_state
-          key: libra-v3-state-${{ steps.weekly-budget-month.outputs.month }}-weekly-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save generated weekly column archive
         if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         run: |
@@ -115,94 +79,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-  libra-v3-offline-check:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: Check LIBRA v3 Python syntax
-        run: python -m py_compile scripts/libra_v3_demo.py scripts/test_libra_v3_offline.py
-      - name: Run API-free LIBRA v3 structural tests
-        run: python scripts/test_libra_v3_offline.py
-
-  libra-v3-demo:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_libra_v3_demo
-    runs-on: ubuntu-latest
-    concurrency:
-      group: libra-v3-budget-${{ github.repository }}
-      cancel-in-progress: false
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: Determine monthly budget cache key
-        id: budget-month
-        run: echo "month=$(TZ=Asia/Tokyo date +%Y-%m)" >> "$GITHUB_OUTPUT"
-      - name: Restore LIBRA v3 budget and stage checkpoints
-        id: libra-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .libra_v3_state
-          key: libra-v3-state-${{ steps.budget-month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            libra-v3-state-${{ steps.budget-month.outputs.month }}-
-      - name: Check LIBRA v3 Python syntax
-        run: python -m py_compile scripts/libra_v3_demo.py
-      - name: Generate one LIBRA v3 demonstration article
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          LIBRA_MONTHLY_BUDGET_USD: "6.00"
-          LIBRA_RUN_BUDGET_USD: "0.50"
-          LIBRA_INITIAL_SPENT_USD: "5.15"
-          LIBRA_RESEARCH_MODEL: gpt-6.1-terra
-          LIBRA_ANALYSIS_MODEL: gpt-6.2-sol
-          LIBRA_DRAFT_MODEL: gpt-6-luna
-          LIBRA_REVIEW_MODEL: gpt-6.1-terra
-        run: python scripts/libra_v3_demo.py
-      - name: Save LIBRA v3 budget and stage checkpoints
-        if: always() && hashFiles('.libra_v3_state/**') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .libra_v3_state
-          key: libra-v3-state-${{ steps.budget-month.outputs.month }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Upload non-public LIBRA v3 review artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: libra-v3-editorial-demo
-          path: artifacts/libra-v3-demo.json
-          if-no-files-found: ignore
-          retention-days: 14
-
-  libra-v3-budget-cache-keepalive:
-    if: github.event_name == 'schedule' && github.event.schedule != '0 0 * * 3'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: libra-v3-budget-${{ github.repository }}
-      cancel-in-progress: false
-    steps:
-      - name: Determine monthly budget cache key
-        id: budget-month
-        run: echo "month=$(TZ=Asia/Tokyo date +%Y-%m)" >> "$GITHUB_OUTPUT"
-      - name: Restore LIBRA v3 budget ledger
-        uses: actions/cache/restore@v4
-        with:
-          path: .libra_v3_state
-          key: libra-v3-state-${{ steps.budget-month.outputs.month }}-keepalive-${{ github.run_id }}
-          restore-keys: |
-            libra-v3-state-${{ steps.budget-month.outputs.month }}-
-      - name: Refresh LIBRA v3 budget cache retention
-        if: hashFiles('.libra_v3_state/budget.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .libra_v3_state
-          key: libra-v3-state-${{ steps.budget-month.outputs.month }}-keepalive-${{ github.run_id }}
