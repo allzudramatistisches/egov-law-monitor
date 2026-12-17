@@ -11,7 +11,7 @@ from pathlib import Path
 BASE="https://laws.e-gov.go.jp/api/1/updatelawlists/"
 OUT=Path("data/updates.json")
 TODAY=dt.date.today()
-START=TODAY-dt.timedelta(days=14)
+START=TODAY-dt.timedelta(days=29)
 items={}
 for offset in range((TODAY-START).days+1):
     day=START+dt.timedelta(days=offset)
