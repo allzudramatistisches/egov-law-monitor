@@ -205,7 +205,7 @@ def ask(stage, model, instructions, payload, schema, max_output,
             {"type": x.get("type"), "status": x.get("status")}
             for x in result.get("output", [])
         ], ensure_ascii=False))
-        raise RuntimeError(stage + " incomplete: " + str(result.get("status")))
+        raise RuntimeError(stage + " incomplete: " + str(result.get("status"))\n                           + "; max_output_tokens=" + str(max_output)\n                           + "; incomplete_details=" + json.dumps(result.get("incomplete_details"), ensure_ascii=False))
     output = "".join(
         part.get("text", "")
         for item in result.get("output", []) if item.get("type") == "message"
@@ -273,7 +273,7 @@ else:
         """自治体法務・地方財政法制の専門家として法制度分析のみを行う。編集企画や記事構成は作成しない。
 改正前後の規範、原則と例外、対象・要件・手続・効果、費用・責任の帰属、関連法令との関係を分析する。概念を区別する場合は意味・根拠・要件・効果・相互関係に加え、区別する実益と自治体実務上の意味を示す。制度の作動順序を、誰がいつ何をし、どの法的効果が生じるかに沿って整理する。改正で解決する問題と残る問題、反対評価・限界も検討する。事実・法的評価・推測を区別し、資料にない内容を補わない。不明点は明示する。""",
         {"topic": TOPIC, "research": compact_research(research)},
-        analysis_schema, 4500,
+        analysis_schema, 8000,
     )
     checkpoint("legal_analysis", analysis)
 print("Stage 2/5 completed")
