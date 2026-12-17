@@ -1,0 +1,28 @@
+name: LIBRA draft prompt comparison
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Generate old and revised drafts (exactly two API calls)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-6.2-sol
+        run: python scripts/libra_prompt_comparison.py
+      - name: Upload comparison results
+        uses: actions/upload-artifact@v4
+        with:
+          name: libra-draft-prompt-comparison
+          path: comparison-results.json
+          if-no-files-found: error
+          retention-days: 14
