@@ -52,7 +52,7 @@ research_schema={"type":"object","additionalProperties":False,"properties":{
 "required":["story_type","importance","tags","headline_angle","law_name","amendment_name","amendment_url","promulgation_date","enforcement_date","facts","background","legal_effect","public_or_local_impact","unknowns","sources"]}}},
 "required":["period","editorial_note","selected_stories"]}
 draft_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article}},"required":["articles"]}
-review_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","items":article},"review_summary":{"type":"string"}},"required":["articles","review_summary"]}
+review_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article},"review_summary":{"type":"string"}},"required":["articles","review_summary"]}
 
 def ask(name,instructions,input_data,schema,search=True):
     p={"model":MODEL,"instructions":instructions,"input":input_data,"reasoning":{"effort":"high"},
@@ -85,11 +85,22 @@ for a in checked.get("articles",[]):
     a["ai_generated"]=True
     a["disclaimer"]="本記事はAIによる自動生成記事です。記載内容の正確性・完全性を保証するものではありません。法令の適用や実務上の判断に当たっては、必ず法令本文、官報及び関係機関の公表資料を確認してください。"
     articles.append(a)
-if not articles: raise RuntimeError("Fact review returned no publishable articles.")
 out=Path("data/columns/index.json"); archive=[]
 if out.exists():
     try: archive=json.loads(out.read_text(encoding="utf-8")).get("issues",[])
     except Exception: archive=[]
+# Fill any remaining weekly slots only from previously researched, unused stock columns.
+pool_path=Path("data/columns/pool.json")
+if len(articles)<3 and pool_path.exists():
+    try: pool=json.loads(pool_path.read_text(encoding="utf-8")).get("columns",[])
+    except Exception: pool=[]
+    used={a.get("article_id") for issue0 in archive for a in issue0.get("articles",[])}
+    for col in pool:
+        if len(articles)>=3: break
+        if col.get("article_id") in used or col.get("article_id") in {a.get("article_id") for a in articles}: continue
+        if col.get("story_type")!="COLUMN" or not col.get("title") or not col.get("lead") or not col.get("body"): continue
+        articles.append(dict(col))
+if not articles: raise RuntimeError("No publishable news or verified stock columns.")
 issue={"id":today.isoformat(),"period":research.get("period") or (start7.isoformat()+"～"+today.isoformat()),
 "generated_at":dt.datetime.now(JST).isoformat(timespec="seconds"),"editorial_note":research.get("editorial_note","")+" ／ "+checked.get("review_summary",""),
 "articles":articles,"source_candidates":len(candidates),"model":MODEL,"pipeline":"research-draft-review-v2"}
