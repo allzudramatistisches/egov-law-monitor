@@ -115,8 +115,9 @@ jobs:
       - name: Generate one LIBRA v3 demonstration article
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          LIBRA_MONTHLY_BUDGET_USD: "5.50"
-          LIBRA_RUN_BUDGET_USD: "0.65"
+          LIBRA_MONTHLY_BUDGET_USD: "6.00"
+          LIBRA_RUN_BUDGET_USD: "0.50"
+          LIBRA_INITIAL_SPENT_USD: "5.15"
           LIBRA_RESEARCH_MODEL: gpt-6.1-terra
           LIBRA_ANALYSIS_MODEL: gpt-6.2-sol
           LIBRA_DRAFT_MODEL: gpt-6-luna
