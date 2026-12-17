@@ -14,7 +14,7 @@ TODAY = dt.datetime.now(JST).date()
 TOPIC = "豪雪地帯対策特別措置法の一部を改正する法律（令和8年法律第95号）"
 OUT = Path("artifacts/libra-v3-demo.json")
 STATE = Path(".libra_v3_state")
-CHECKPOINTS = STATE / "checkpoints" / "v4" / hashlib.sha256(TOPIC.encode()).hexdigest()[:16]
+CHECKPOINTS = STATE / "checkpoints" / "v5" / hashlib.sha256(TOPIC.encode()).hexdigest()[:16]
 BUDGET_FILE = STATE / "budget.json"
 MODELS = {
     "research": os.getenv("LIBRA_RESEARCH_MODEL", "gpt-6.1-terra"),
@@ -264,28 +264,42 @@ else:
     checkpoint("research", research)
 print("Stage 1/4 completed")
 
-# 2. One Sol call combines the former analysis and editorial-plan calls.
-package = cached("analysis_plan")
-if package:
-    print("Stage 2/4 restored from checkpoint")
+# 2. Legal analysis: keep the analytical output separate from editorial planning.
+analysis = cached("legal_analysis")
+if analysis:
+    print("Stage 2/5 restored from checkpoint")
 else:
-    package = ask(
-        "libra_v3_analysis_and_plan", MODELS["analysis"],
-        """自治体法務・地方財政法制の専門家兼専門メディア編集長として、(A)法制度分析と(B)編集企画を作成する。
-(A)改正前後の規範、原則と例外、対象・要件・手続・効果、費用・責任の帰属、関連法令との関係を分析する。概念を区別する場合は意味・根拠・要件・効果・相互関係に加え、区別する実益と自治体実務上の意味を示す。改正で解決する問題と残る問題、反対評価・限界も検討する。
-(B)読者は自治体職員・法務担当者・政策関心層。中心命題を一つ定め、改正前の制度や行政需要から問題提起し、背景、従前制度、条文変更、法体系との関係、自治体実務、限界へ自然につなぐ。各節の読者の問い、説明、根拠、次節への接続を設計する。資料にない事実を補わず、記事本文は1,800～2,500字を目安とする。""",
+    analysis = ask(
+        "libra_v3_legal_analysis", MODELS["analysis"],
+        """自治体法務・地方財政法制の専門家として法制度分析のみを行う。編集企画や記事構成は作成しない。
+改正前後の規範、原則と例外、対象・要件・手続・効果、費用・責任の帰属、関連法令との関係を分析する。概念を区別する場合は意味・根拠・要件・効果・相互関係に加え、区別する実益と自治体実務上の意味を示す。制度の作動順序を、誰がいつ何をし、どの法的効果が生じるかに沿って整理する。改正で解決する問題と残る問題、反対評価・限界も検討する。事実・法的評価・推測を区別し、資料にない内容を補わない。不明点は明示する。""",
         {"topic": TOPIC, "research": compact_research(research)},
-        package_schema, 6000,
+        analysis_schema, 4500,
     )
-    checkpoint("analysis_plan", package)
-analysis = package["legal_analysis"]
-plan = package["editorial_plan"]
-print("Stage 2/4 completed")
+    checkpoint("legal_analysis", analysis)
+print("Stage 2/5 completed")
 
-# 3. Draft with the low-cost model, using only the relevant evidence and plan.
+# 3. Editorial planning: a separate call receives the completed legal analysis.
+plan = cached("editorial_plan")
+if plan:
+    print("Stage 3/5 restored from checkpoint")
+else:
+    plan = ask(
+        "libra_v3_editorial_plan", MODELS["analysis"],
+        """専門メディアの編集長として編集企画のみを作成する。新たな法的事実を調査・創作せず、提示された一次資料調査と法制度分析に基づく。
+読者は自治体職員・法務担当者・政策関心層。中心命題を一つ定め、改正前の制度や行政需要から問題提起し、背景、従前制度、条文変更、法体系との関係、自治体実務、限界へ自然につなぐ。各節について読者の問い、説明の要点、使用する根拠、次節への接続を設計する。
+概念を区別する場合は、各概念の意味・法的根拠・要件・効果・相互関係を説明したうえで、区別する理由と読者の理解・実務判断にとっての実益を明示する。制度の目的・対象・要件・手続・効果・費用負担・責任帰属を混同しない。記事本文は1,800～2,500字を目安とする。""",
+        {"topic": TOPIC, "research": compact_research(research),
+         "legal_analysis": compact_analysis(analysis)},
+        plan_schema, 3000,
+    )
+    checkpoint("editorial_plan", plan)
+print("Stage 3/5 completed")
+
+# 4. Draft with the low-cost model, using only the relevant evidence and plan.
 draft = cached("draft")
 if draft:
-    print("Stage 3/4 restored from checkpoint")
+    print("Stage 4/5 restored from checkpoint")
 else:
     draft = ask(
         "libra_v3_article_draft", MODELS["draft"],
@@ -296,12 +310,12 @@ else:
         article_schema, 5000,
     )
     checkpoint("draft", draft)
-print("Stage 3/4 completed")
+print("Stage 4/5 completed")
 
-# 4. Independent review with a strict two-call web-search ceiling.
+# 5. Independent review with a strict two-call web-search ceiling.
 review = cached("review")
 if review:
-    print("Stage 4/4 restored from checkpoint")
+    print("Stage 5/5 restored from checkpoint")
 else:
     review = ask(
         "libra_v3_independent_review", MODELS["review"],
@@ -312,7 +326,7 @@ else:
         review_schema, 5000, True, 2,
     )
     checkpoint("review", review)
-print("Stage 4/4 completed")
+print("Stage 5/5 completed")
 
 article = review["article"]
 body_chars = len(article.get("body", ""))
@@ -326,11 +340,11 @@ if not article.get("sources"):
     review["editorial_critique"].append("出典がないため掲載不可。")
 
 result = {
-    "project": "LIBRA v3", "pipeline_version": "cost-controlled-4stage",
+    "project": "LIBRA v3", "pipeline_version": "cost-controlled-5stage",
     "demo": True, "published": False, "topic": TOPIC,
     "generated_at": dt.datetime.now(JST).isoformat(timespec="seconds"),
     "models": MODELS,
-    "pipeline": ["research", "legal_analysis_and_plan", "draft", "independent_review"],
+    "pipeline": ["research", "legal_analysis", "editorial_plan", "draft", "independent_review"],
     "research_dossier": research, "legal_analysis": analysis,
     "editorial_plan": plan, "draft_article": draft, "review": review,
     "final_article": article, "body_characters": body_chars,
