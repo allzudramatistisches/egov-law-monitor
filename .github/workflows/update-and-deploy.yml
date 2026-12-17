@@ -17,6 +17,7 @@ on:
       - "apple-touch-icon.png"
       - "favicon.svg"
       - "scripts/**"
+      - "data/columns/**"
       - ".github/workflows/**"
 permissions:
   contents: read
