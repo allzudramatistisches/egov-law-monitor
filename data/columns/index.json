@@ -1,6 +1,154 @@
 {
-  "updated_at": "2026-12-16T12:55:12+09:00",
+  "updated_at": "2026-12-17T14:50:26+09:00",
   "issues": [
+    {
+      "id": "2026-12-17",
+      "period": "基準日：2026-12-17／直近7日：2026-12-11～2026-12-17／拡張30日：2026-11-18～2026-12-17",
+      "generated_at": "2026-12-17T14:50:26+09:00",
+      "editorial_note": "e-Govの更新日ではなく、官報と内閣法制局の公布一覧を基準に選定した。候補データにない法律も補い、直近7日から豪雪地帯対策特別措置法改正を1件採用。JOGMEC法改正は既掲載のため除外し、残る2件は30日枠から、住民の権利や自治体実務への影響が明確な法律を採用した。 ([clb.go.jp](https://www.clb.go.jp/recent-laws/promulgation_law/id=5122)) ／ 2026年12月17日を基準に、官報と国会資料などの一次資料で3件を再確認した。公布日で見ると、直近7日枠は豪雪地帯対策特別措置法改正の1件、拡張30日枠は警察官職務執行法改正と統一地方選の臨時特例法の2件。除排雪の特例は対象経費を限定し、警察の遠隔調査は通知の例外と犯罪捜査に使う権限ではない点を明記した。統一地方選は通常の選挙告示と、6月上旬に任期満了を迎える首長選を組み込むための告示を区別した。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261216/20261216.fullcontents.html))",
+      "articles": [
+        {
+          "story_type": "NEWS",
+          "title": "自治体の除排雪費に地方債の特例　豪雪地帯の指定外にも適用",
+          "importance": "高",
+          "tags": [
+            "地方自治・地方行政",
+            "税・財政",
+            "防災・危機管理"
+          ],
+          "law_name": "豪雪地帯対策特別措置法",
+          "amendment_name": "豪雪地帯対策特別措置法の一部を改正する法律（令和8年法律第95号）",
+          "amendment_url": "",
+          "promulgation_date": "2026-12-16",
+          "enforcement_date": "2026-12-16（公布の日）",
+          "lead": "自治体が除排雪にかかる費用の一部を、地方債を発行して賄えるようになった。改正豪雪地帯対策特別措置法が2026年12月16日に公布され、同日施行された。豪雪地帯に指定されていない地域にも、当分の間、特例が適用される。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261216/20261216.fullcontents.html))",
+          "body": "地方財政法第5条は、地方債を充てられる経費を原則として限っている。新設の第13条の4の4は、豪雪地帯で自治体が行う除排雪のうち、総務省令で定める経費に限り、同条の通常の起債対象でなくても地方債を充てられるようにした。指定外の地域に同じ特例を適用するのは、改正法の附則第2項だ。対象経費を定める総務省令第128号も、12月16日付の官報に掲載された。 ([laws.e-gov.go.jp](https://laws.e-gov.go.jp/law/323AC0000000109?utm_source=openai))\n\n衆議院の提案説明では、短期間に雪が集中して幹線道路で大規模な車両滞留が起きたことや、除排雪費の急増が自治体財政を圧迫していることが背景として挙げられた。法案は衆議院災害対策特別委員長が提出し、12月9日に参議院本会議で可決、成立した。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_kaigiroku.nsf/html/kaigiroku/002222220261126004.htm))\n\n衆議院の資料は、本格的な降雪前に起債の同意などの手続きを済ませ、実際の積雪状況を見て借り入れる運用を想定している。従来の地方交付税による措置に資金調達の手段を加えるもので、国からの給付とは異なり、借り入れには返済が伴う。 ([shugiin.go.jp](https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/housei/pdf/222hou6siryou.pdf/$File/222hou6siryou.pdf))",
+          "ending": "今冬にどの自治体が特例を使い、いくら借り入れるかは確認できていない。制度の効果を見るには、除排雪に必要な資金を確保できたかと、後年度の返済負担を分けて見る必要がある。",
+          "sources": [
+            {
+              "label": "官報・2026年12月16日号外第271号の目次（改正法・総務省令の掲載）",
+              "url": "https://www.kanpo.go.jp/20261216/20261216.fullcontents.html"
+            },
+            {
+              "label": "衆議院・議案本文（第13条の4の4と附則）",
+              "url": "https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22205006.htm"
+            },
+            {
+              "label": "衆議院・議案審議経過",
+              "url": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/html/gian/keika/1DE386E.htm"
+            },
+            {
+              "label": "衆議院・災害対策特別委員会会議録（提案理由）",
+              "url": "https://www.shugiin.go.jp/Internet/itdb_kaigiroku.nsf/html/kaigiroku/002222220261126004.htm"
+            },
+            {
+              "label": "衆議院・改正案概要（地方交付税との関係と起債の運用）",
+              "url": "https://www.shugiin.go.jp/internet/itdb_annai.nsf/html/statics/housei/pdf/222hou6siryou.pdf/%24File/222hou6siryou.pdf#page=1"
+            },
+            {
+              "label": "e-Gov法令検索・地方財政法",
+              "url": "https://laws.e-gov.go.jp/law/323AC0000000109"
+            }
+          ],
+          "verification_note": "官報目次で公布日・法律番号と省令の掲載を、衆議院資料で新設条文・即日施行・指定外への準用を確認。省令本文は直接確認できなかったため、対象経費の算定方法や適用年度は記載していない。自治体別の起債額も未確認。",
+          "article_id": "9de141fd5f2947c2",
+          "ai_generated": true,
+          "disclaimer": "本記事はAIによる自動生成記事です。記載内容の正確性・完全性を保証するものではありません。法令の適用や実務上の判断に当たっては、必ず法令本文、官報及び関係機関の公表資料を確認してください。"
+        },
+        {
+          "story_type": "NEWS",
+          "title": "重大犯罪の被害防止へ端末の遠隔調査　裁判官の事前許可が条件",
+          "importance": "高",
+          "tags": [
+            "情報・個人情報",
+            "刑事・司法"
+          ],
+          "law_name": "警察官職務執行法",
+          "amendment_name": "警察官職務執行法の一部を改正する法律（令和8年法律第91号）",
+          "amendment_url": "",
+          "promulgation_date": "2026-12-09",
+          "enforcement_date": "公布の日から起算して6か月を超えない範囲内で政令が定める日（2026-12-17時点で具体日は未確認）",
+          "lead": "重大犯罪の被害を防ぐため、警察が裁判官の事前許可を得て端末を遠隔調査できる制度が設けられる。2026年12月9日に公布された改正警察官職務執行法は、端末使用者への原則通知と、公安委員会による事後確認も定めた。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261209/20261209.fullcontents.html))",
+          "body": "新設の第8条は、人の生命や身体を危険にさらしたり、財産に重大な損害を与えたりするおそれのある犯罪が既に行われたか、実行に着手されたことを前提とする。被害の発生や拡大が見込まれるなどの法定要件を満たし、被害が差し迫っている人が特定されていれば、警察官は防犯指導など必要な措置を直ちに取らなければならない。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209015.htm))\n\n新設の第9条は、複数人が共謀して重大犯罪を行ったか、実行に着手したと認められ、被害防止に緊急性があり、ほかの方法では必要な情報を速やかに集めることが著しく難しい場合に、遠隔調査を認める。対象は、犯人同士や被害が差し迫っている人との連絡に使われたと認める合理的な理由のある端末。警察庁長官が指名した調査官が、裁判官の許可状に基づいて必要な記録を取得する。犯罪捜査のための権限ではない。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209015.htm))\n\n許可の範囲外の記録やそれに関する情報を扱った場合、調査官はそれを他者に提供できず、調査などの終了後、対象外の記録を直ちに消去しなければならない。使用者への通知は原則として遅滞なく行うが、所在不明などで通知が困難な場合は例外となり、通知で被害防止が妨げられるおそれがある場合は、そのおそれがなくなるまで延期する。報告を受けた公安委員会は、許可の内容や法定の手続きに照らして調査が適切だったかを確認する。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209015.htm))\n\n法案は12月2日に参議院本会議で可決、成立した。国家公安委員会委員長は、匿名・流動型犯罪グループによる特殊詐欺や強盗を背景に挙げ、警察庁と都道府県警察で専門人材の育成や体制整備を進める考えを示した。 ([shugiin.go.jp](https://www.shugiin.go.jp/internet/itdb_gian.nsf/HTML/gian/keika/1DE3626.htm))",
+          "ending": "12月17日時点で、具体的な施行日を定める政令や、記録の消去・通知の方法を定める国家公安委員会規則は確認できていない。施行後は、被害を防ぐ対応が早まるかとともに、許可の範囲や事後の手続きが守られるかが検証点となる。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209015.htm))",
+          "sources": [
+            {
+              "label": "官報・2026年12月9日号外第266号の目次（改正法の掲載）",
+              "url": "https://www.kanpo.go.jp/20261209/20261209.fullcontents.html"
+            },
+            {
+              "label": "衆議院・議案本文（第8条・第9条と附則）",
+              "url": "https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209015.htm"
+            },
+            {
+              "label": "衆議院・議案審議経過",
+              "url": "https://www.shugiin.go.jp/internet/itdb_gian.nsf/HTML/gian/keika/1DE3626.htm"
+            },
+            {
+              "label": "警察庁・改正案の案文と理由",
+              "url": "https://www.npa.go.jp/laws/kokkai/20261016/02_anbun_riyuu.pdf"
+            },
+            {
+              "label": "国家公安委員会委員長・2026年12月3日記者会見",
+              "url": "https://www.npsc.go.jp/pressconf_2026/12_03.htm"
+            },
+            {
+              "label": "官報・2026年12月17日発行分の目次（確認基準日）",
+              "url": "https://www.kanpo.go.jp/20261217/20261217.fullcontents.html"
+            }
+          ],
+          "verification_note": "成立日・公布日・法律番号を国会資料と官報で照合。新設条文と附則は衆議院と警察庁の案文で確認した。12月9日から17日までの官報目次で該当する施行期日政令・規則を確認できず、e-GovのURLに含まれる日付は施行確定日として扱っていない。",
+          "article_id": "6cc4b0259d68d6d6",
+          "ai_generated": true,
+          "disclaimer": "本記事はAIによる自動生成記事です。記載内容の正確性・完全性を保証するものではありません。法令の適用や実務上の判断に当たっては、必ず法令本文、官報及び関係機関の公表資料を確認してください。"
+        },
+        {
+          "story_type": "NEWS",
+          "title": "2027年の統一地方選、投票は4月11日と25日　足立区など別日程も",
+          "importance": "高",
+          "tags": [
+            "地方自治・地方行政"
+          ],
+          "law_name": "地方公共団体の議会の議員及び長の選挙期日等の臨時特例に関する法律",
+          "amendment_name": "",
+          "amendment_url": "",
+          "promulgation_date": "2026-11-18",
+          "enforcement_date": "2026-11-18（公布の日）",
+          "lead": "2027年の統一地方選は、対象となる都道府県・指定都市の選挙が4月11日、それ以外の市町村と東京23区の選挙が4月25日となる。原則として、2027年3月1日から5月31日までに任期が満了する議員と首長の選挙が対象だ。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209016.htm))",
+          "body": "日程を定めた臨時特例法（令和8年法律第83号）は、2026年11月18日に公布され、同日施行された。公職選挙法を恒久的に改めるのではなく、選挙への関心を高め、選挙事務を円滑に進めるため、今回の投票日をそろえる。第2条が定める告示日は、都道府県知事選が2027年3月25日、指定都市の市長選が3月28日、都道府県・指定都市の議員選が4月2日、その他の市と東京23区の議員・首長選が4月18日、町村の議員・首長選が4月20日だ。 ([kanpo.go.jp](https://www.kanpo.go.jp/20261118/20261118.fullcontents.html))\n\n任期満了日が対象期間に入っていても、2027年2月28日以前に行う選挙や、公職選挙法第34条の2に基づく一定の同時選挙は統一日程の対象外となる。東京都選管の一覧では、足立区の区議選と区長選は同条の特例を使い、5月23日に同時に行う予定だ。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209016.htm))\n\n一方、2027年6月1日から10日までに任期が満了する市区町村長の選挙は、選管が統一日程に組み込むことを期限までに告示すれば、対象にできる。この告示の期限は指定都市が1月10日、それ以外の市区町村が1月24日で、立候補の届け出が始まる選挙期日の告示とは別だ。欠員など任期満了以外の理由で行う選挙にも、法定の条件を満たせば統一日程が適用される。 ([shugiin.go.jp](https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209016.htm))",
+          "ending": "同じ自治体でも、議員選と首長選がともに統一日程の対象になるとは限らない。どの選挙がいつ行われるかは、地元の選挙管理委員会が公表する日程で確認できる。 ([senkyo.metro.tokyo.lg.jp](https://www.senkyo.metro.tokyo.lg.jp/election/schedule/senkyo2027))",
+          "sources": [
+            {
+              "label": "官報・2026年11月18日号外第251号の目次（法律第83号の掲載）",
+              "url": "https://www.kanpo.go.jp/20261118/20261118.fullcontents.html"
+            },
+            {
+              "label": "e-Gov法令検索API・令和8年法律第83号",
+              "url": "https://laws.e-gov.go.jp/api/2/law_data/508AC0000000083"
+            },
+            {
+              "label": "衆議院・議案本文（投票日、告示日、例外、附則）",
+              "url": "https://www.shugiin.go.jp/Internet/itdb_gian.nsf/html/gian/honbun/houan/g22209016.htm"
+            },
+            {
+              "label": "川崎市選挙管理委員会・第21回統一地方選挙の執行について",
+              "url": "https://www.city.kawasaki.jp/910/page/0000191661.html"
+            },
+            {
+              "label": "東京都選挙管理委員会・2027年選挙執行一覧",
+              "url": "https://www.senkyo.metro.tokyo.lg.jp/election/schedule/senkyo2027"
+            }
+          ],
+          "verification_note": "官報、衆議院資料、選管の公表資料で法律番号・公布日・即日施行と投票日・告示日を照合。改正法ではなく新法のため、改正法名は空欄。6月上旬に任期満了を迎える首長選への特例適用は全国分を確認していない。",
+          "article_id": "45e8491a0bfcf842",
+          "ai_generated": true,
+          "disclaimer": "本記事はAIによる自動生成記事です。記載内容の正確性・完全性を保証するものではありません。法令の適用や実務上の判断に当たっては、必ず法令本文、官報及び関係機関の公表資料を確認してください。"
+        }
+      ],
+      "source_candidates": 40,
+      "model": "gpt-6.2-sol",
+      "pipeline": "research-draft-review-v2"
+    },
     {
       "id": "2026-12-16",
       "period": "2026年12月10日～12月16日（e-Gov更新日ベース）",
