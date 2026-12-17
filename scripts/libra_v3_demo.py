@@ -76,7 +76,6 @@ plan_schema = obj({
     "must_explain": arr(S), "exclude_or_qualify": arr(S),
     "target_body_chars": S,
 })
-package_schema = obj({"legal_analysis": analysis_schema, "editorial_plan": plan_schema})
 article_schema = obj({
     "title": S, "lead": S, "body": S, "ending": S,
     "sources": arr(source), "verification_note": S,
