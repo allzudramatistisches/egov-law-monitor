@@ -61,7 +61,7 @@ analysis_schema = obj({
     "legislative_fact_assessment": string,
     "municipal_practice_assessment": string,
     "concepts_to_distinguish": arr(concept_schema),
-    "制度_mechanism_steps": arr(mechanism_step_schema),
+    "mechanism_steps": arr(mechanism_step_schema),
     "problems_addressed_by_amendment": arr(string),
     "problems_not_resolved_by_amendment": arr(string),
     "counterpoints_and_limits": arr(string),
