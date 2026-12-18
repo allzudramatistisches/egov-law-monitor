@@ -151,6 +151,15 @@ main{max-width:860px;padding:22px 24px 36px}
  #archive-mode-content>.panel,#schedule-mode-content>.panel,#search-mode-content>.panel{padding:15px}
 }
 
+
+/* Law portal: related amendment laws */
+.related-law-list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.related-law-list .law-revision-card{margin:0;padding:12px 14px;background:#fbfcfe;border-radius:9px}
+.related-law-list .related-law-link{display:inline-flex;align-items:center;text-decoration:none;padding:8px 10px;border-radius:7px;background:#edf2f7;color:#17365d;border:1px solid #cbd3dd;font-size:.82rem;font-weight:650}
+.related-law-list .related-law-external{font-size:.82rem;color:#1455a0;text-decoration:underline;padding:8px 2px}
+.law-detail-section{max-width:760px}
+.law-detail-page{max-width:860px}
+@media(max-width:600px){.law-detail-section{margin:15px 0;padding:13px 0}.related-law-list .law-revision-card{padding:11px}}
 </style>
 </head>
 <body>
@@ -718,6 +727,21 @@ function renderLawDetailFacts(law){
  const facts=[["法令番号",law.law_no],["種別",law.law_type],["公布日",jpDate(law.promulgation_date)],["現在の施行日",jpDate(law.enforcement_date)],["施行状況",statusLabel(law.enforcement_status)],["法令ID",law.law_id]];
  return '<div class="law-detail-facts">'+facts.map(([k,v])=>'<div class="law-detail-fact"><b>'+esc(k)+'</b><span>'+esc(v||"APIに記録なし")+'</span></div>').join("")+'</div>';
 }
+
+function renderRelatedAmendmentLaws(revisions){
+ const seen=new Set(),items=[];
+ (revisions||[]).forEach(r=>{
+  const id=String(r.amendment_law_id||"").trim();
+  const title=String(r.amendment_law_title||"").trim();
+  const num=String(r.amendment_law_num||r.amendment_law_num_text||"").trim();
+  if(!id&&!title&&!num)return;
+  const key=id||[title,num].join("|");
+  if(seen.has(key))return;
+  seen.add(key);items.push({id,title,num,date:r.amendment_promulgate_date||"",type:amendmentLabel(r)});
+ });
+ if(!items.length)return '<div class="api-note">e-Gov法令APIの改正履歴から、改正法令を特定できる情報は取得できませんでした。</div>';
+ return '<div class="api-note">この法令の改正履歴に記録された改正法令です。引用・被引用関係を網羅した一覧ではありません。</div><div class="related-law-list">'+items.map(x=>'<article class="law-revision-card"><div class="chips"><span class="tag">'+esc(x.type)+'</span>'+(x.date?'<span class="tag">公布 '+esc(jpDate(x.date))+'</span>':'')+'</div><strong>'+esc(x.title||"改正法令名の記録なし")+'</strong>'+(x.num?'<div class="law-detail-meta">'+esc(x.num)+'</div>':'')+(x.id?'<div class="actions"><a class="secondary related-law-link" href="?law='+encodeURIComponent(x.id)+'">法令詳細を開く ↗</a><a class="related-law-external" href="https://laws.e-gov.go.jp/law/'+encodeURIComponent(x.id)+'" target="_blank" rel="noopener noreferrer">e-Gov ↗</a></div>':'')+'</article>').join("")+'</div>';
+}
 async function renderLawPage(lawId){
  ['.top-tabs','#news-mode-content','#archive-mode-content','#schedule-mode-content','#search-mode-content','.panel.notice','.footer'].forEach(sel=>document.querySelectorAll(sel).forEach(el=>el.hidden=true));
  $('law-detail-page').hidden=false;
@@ -733,12 +757,8 @@ async function renderLawPage(lawId){
    const title=r.amendment_law_title||r.law_title||'改正法令名の記録なし',id=r.law_revision_id||'';
    return '<article class="law-revision-card"><div class="chips"><span class="tag">'+esc(amendmentLabel(r))+'</span><span class="tag">'+esc(statusLabel(r.current_revision_status))+'</span></div><strong>'+esc(title)+'</strong><div class="law-detail-meta">'+esc(r.amendment_law_num||r.amendment_law_num_text||'')+' ／ 公布日：'+esc(jpDate(r.amendment_promulgate_date))+' ／ 施行日：'+esc(jpDate(r.amendment_enforcement_date))+'</div>'+(r.amendment_enforcement_comment?'<div class="meta">施行日備考：'+esc(r.amendment_enforcement_comment)+'</div>':'')+(id?'<div class="actions"><button class="secondary" data-rid="'+esc(id)+'" aria-expanded="false" onclick="toggleLawPageRevision(this)">この時点の条文を表示</button>'+(revisions[i+1]&&revisions[i+1].law_revision_id?'<button class="secondary" data-new="'+esc(id)+'" data-old="'+esc(revisions[i+1].law_revision_id)+'" onclick="compareRevision(\'lawpage\',this.dataset.new,this.dataset.old,this)">新旧対照</button>':'')+'</div><div class="revision-output" data-revision-id="'+esc(id)+'" hidden><div class="meta">本文を準備しています…</div></div>':'')+'</article>';
   }).join(''):'<div class="empty">改正履歴は取得できませんでした。</div>';
-  const currentId=revisions[0]&&revisions[0].law_revision_id||'';
-  host.innerHTML='<h1 class="law-detail-title">'+esc(law.law_name||'法令名不明')+'</h1><div class="law-detail-meta">'+esc(law.law_no||'')+'</div><div class="chips"><span class="chip">'+esc(law.law_type||'法令')+'</span><span class="chip">'+esc(statusLabel(law.enforcement_status))+'</span></div><section class="law-detail-section"><h3>基本情報</h3>'+renderLawDetailFacts(law)+'</section><section class="law-detail-section"><h3>改正履歴</h3><div id="law-revisions-list">'+revHtml+'</div></section><section class="law-detail-section"><h3>条文・全文</h3><div class="api-note">最新のリビジョンの条文を表示します。過去時点の条文は、改正履歴から選択できます。</div><div id="detail-lawpage"><div class="detail"><div class="meta">条文を取得しています…</div></div></div></section><section class="law-detail-section"><h3>e-Gov法令検索</h3><a href="'+esc(law.law_url||('https://laws.e-gov.go.jp/law/'+lawId))+'" target="_blank" rel="noopener noreferrer">e-Govで原文・公式情報を確認 ↗</a></section>';
+  host.innerHTML='<h1 class="law-detail-title">'+esc(law.law_name||'法令名不明')+'</h1><div class="law-detail-meta">'+esc(law.law_no||'')+'</div><div class="chips"><span class="chip">'+esc(law.law_type||'法令')+'</span><span class="chip">'+esc(statusLabel(law.enforcement_status))+'</span></div><section class="law-detail-section"><h3>基本情報</h3>'+renderLawDetailFacts(law)+'</section><section class="law-detail-section"><h3>改正履歴</h3><div id="law-revisions-list">'+revHtml+'</div></section><section class="law-detail-section"><h3>関連法令</h3>'+renderRelatedAmendmentLaws(revisions)+'</section><section class="law-detail-section"><h3>e-Gov法令検索</h3><a href="'+esc(law.law_url||('https://laws.e-gov.go.jp/law/'+lawId))+'" target="_blank" rel="noopener noreferrer">e-Govで原文・公式情報を確認 ↗</a></section>';
   prepareLawPageRevisionTexts(revisions,host);
-  prepareLawPageRevisionTexts(revisions,host);
-  const currentBody=$("detail-lawpage");
-  if(currentBody)currentBody.innerHTML='<div class="detail"><div class="meta">各改正時点の条文は、改正履歴の各項目に事前取得して格納しています。ボタンを押すと展開します。</div></div>';
  }catch(e){$('law-detail-loading').textContent='取得エラー';host.innerHTML='<div class="empty error">法令詳細を取得できませんでした：'+esc(e.message)+'</div>';}
 }
 
