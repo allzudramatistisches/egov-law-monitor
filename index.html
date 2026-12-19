@@ -316,7 +316,7 @@ main{max-width:860px;padding:22px 24px 36px}
   <div class="home-updates-grid">
    <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind daily">DAILY</span><h3>日次更新</h3></div><div id="home-daily-update" class="home-update-content">更新情報を確認しています…</div><button type="button" class="home-update-more" data-home-update-action="daily">DAILYを開く →</button></article>
    <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind weekly">WEEKLY</span><h3>週刊記事</h3></div><div id="home-weekly-update" class="home-update-content">記事情報を確認しています…</div><button type="button" class="home-update-more" data-home-update-action="weekly">WEEKLYを読む →</button></article>
-   <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind system">SYSTEM</span><h3>システム更新</h3></div><div id="home-system-updates" class="home-update-content">更新履歴を確認しています…</div><button type="button" class="home-update-more" data-home-update-action="system">更新履歴を見る →</button></article>
+   <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind system">SYSTEM</span><h3>システム更新</h3></div><div id="home-system-updates" class="home-update-content">更新履歴を確認しています…</div></article>
   </div>
  </section>
  <section class="home-bottom">
@@ -1143,7 +1143,7 @@ async function loadHomeUpdates(){
  try{const r=await fetch("./data/columns/index.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json(),issues=Array.isArray(d.issues)?d.issues:[],x=issues[0],articles=x&&Array.isArray(x.articles)?x.articles:[];weekly.innerHTML=x&&articles.length?entry(x.generated_at||d.updated_at,x.period||"最新号",articles.slice(0,2).map(a=>a.title||a.law_name||"法令改正").join(" ／ ")):'<p class="home-update-empty">週刊記事はまだ公開されていません。</p>';}catch(e){weekly.innerHTML='<p class="home-update-empty">週刊記事情報を読み込めませんでした。</p>';}
  try{const r=await fetch("./data/site-updates.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json(),items=Array.isArray(d.items)?d.items:[];system.innerHTML=items.length?items.slice(0,3).map(x=>entry(x.date,x.title,x.summary||"")).join(""):'<p class="home-update-empty">システム更新情報はありません。</p>';}catch(e){system.innerHTML='<p class="home-update-empty">システム更新情報を読み込めませんでした。</p>';}
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-home-update-action]");if(!b)return;const k=b.dataset.homeUpdateAction;if(k==="daily"||k==="weekly"){setSitePage("monitor");setPageMode("news");setNewsEdition(k);}else if(k==="system")setSitePage("about");});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-home-update-action]");if(!b)return;const k=b.dataset.homeUpdateAction;if(k==="daily"||k==="weekly"){setSitePage("monitor");setPageMode("news");setNewsEdition(k);}});
 loadHomeUpdates();
 ["q","from","to","kind"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{currentPage=1;render()}));$("reload").addEventListener("click",load);
 const initialParams=new URLSearchParams(location.search),lawParam=initialParams.get("law"),initialPage=initialParams.get("page")||"home";
