@@ -6,6 +6,12 @@ The version remains `1.0.0` throughout the initial development period. Changes a
 
 ## Unreleased
 
+### Changed
+- Clarified the disclaimer wording on user responsibility and operator liability.
+
+### Added
+- Added a Japanese terms-of-use page and navigation entry.
+
 ### Added
 - Independent LIBRA home page.
 - LIBRA information and feature guide pages.
