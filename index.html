@@ -318,7 +318,7 @@ main{max-width:860px;padding:22px 24px 36px}
 <section id="site-about-page" class="site-page site-info panel" hidden>
  <div class="info-kicker">ABOUT LIBRA</div><h2>LIBRAについて</h2>
  <p class="info-lead">法令の動きを捉え、行政の実務につなぐ。</p>
- <p>LIBRAは、重要な法令改正を観測し、その背景、法的効果及び自治体実務への影響を整理・解説する情報メディアです。</p>
+ <p>LIBRAは、日々の法令更新情報を整理するLIBRA DAILYと、重要な法令改正の背景、法的効果及び自治体実務への影響を解説するLIBRA WEEKLYを提供する情報メディアです。</p>
  <h3>目的</h3><p>法令改正に関する情報を継続的に収集・整理し、行政に携わる人が制度の変化を把握し、実務上の検討につなげるための手掛かりを提供することを目的としています。</p>
  <h3>主な対象読者</h3><p>地方公共団体の職員をはじめ、法令改正、行政法、地方自治、公共政策に関心を持つ方を想定しています。</p>
  <h3>名称について</h3><p>LIBRAは、天秤を意味する言葉です。法令や制度を多角的に観測し、根拠に基づいて整理する姿勢を表しています。</p>
@@ -348,8 +348,8 @@ main{max-width:860px;padding:22px 24px 36px}
 </section>
 <section id="site-disclaimer-page" class="site-page site-info panel" hidden>
  <div class="info-kicker">NOTICE</div><h2>免責事項・留意事項</h2>
- <h3>情報の性質</h3><p>本サイトは法令改正等に関する情報提供を目的とするものであり、法令・行政実務に関する個別具体的な法律相談又は専門的助言を提供するものではありません。</p>
- <h3>正確性・完全性</h3><p>掲載情報の正確性・完全性・最新性の確保に努めますが、これらを保証するものではありません。AIによる生成・編集を含むため、誤り、脱落又は解釈上の不正確さが含まれる可能性があります。</p>
+ <h3>情報の性質</h3><p>本サイトは法令改正等に関する情報提供を目的とするものであり、法令・行政実務に関する個別具体的な法律相談又は専門的助言を提供するものではありません。LIBRA DAILYは公的な法令更新データを整理して掲載し、LIBRA WEEKLYは重要な改正を選定して解説します。</p>
+ <h3>正確性・完全性</h3><p>掲載情報の正確性・完全性・最新性の確保に努めますが、これらを保証するものではありません。LIBRA DAILYはe-Gov法令API等の収録・更新状況に依存します。LIBRA WEEKLYはAIによる生成・編集を利用する場合があり、誤り、脱落又は解釈上の不正確さが含まれる可能性があります。</p>
  <h3>一次資料の確認</h3><p>実務上の判断、権利義務に関わる判断又は法令適用に当たっては、必ず官報、法令本文、所管府省の通知・通達等の一次資料を確認してください。</p>
  <h3>外部サイト</h3><p>本サイトからリンクする外部サイトの内容、提供状況及び安全性について、LIBRAは管理又は保証しません。</p>
  <h3>利用に伴う責任</h3><p>本サイトの利用又は利用できなかったことに関連して利用者に生じた損害について、運営者は一切の責任を負いません。</p><p>本サイトに掲載された情報は、利用者自身の責任においてご利用ください。</p>
@@ -579,7 +579,8 @@ function renderDailyDashboard(){
  host.innerHTML=Array.from(groups.entries()).map(([date,items])=>'<div class="daily-date-heading"><span>'+esc(fmt(date))+'</span><span>'+items.length+'件</span></div>'+items.map(x=>{
   const stage=x.enforcement_flag==="1"?"未施行":x.enforcement_flag==="0"?"施行済み":"施行状況不明";
   const kind=x.law_type||"種別不明";
-  return '<article class="daily-item"><h3><a href="?law='+encodeURIComponent(x.law_id||"")+'">'+esc(x.law_name||"法令名不明")+'</a></h3><div><span class="daily-tag">'+esc(kind)+'</span><span class="daily-tag">'+esc(stage)+'</span></div><div class="daily-meta">'+esc(x.law_no||"法令番号の記録なし")+(x.amend_name?'<br>改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||""):"")+(x.amend_promulgation_date?'<br>改正法令公布日：'+esc(jpDate(x.amend_promulgation_date)):"")+(x.enforcement_date?'<br>施行日：'+esc(jpDate(x.enforcement_date))+(x.enforcement_comment?"（"+esc(x.enforcement_comment)+"）":""):"")+'</div>'+(x.law_url?'<div class="daily-meta"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener noreferrer">e-Govで法令本文を確認 ↗</a></div>':"")+'</article>';
+  const updateKind=x.amend_name?"改正法令に伴う更新":"新規制定・その他の更新";
+  return '<article class="daily-item"><h3><a href="?law='+encodeURIComponent(x.law_id||"")+'">'+esc(x.law_name||"法令名不明")+'</a></h3><div><span class="daily-tag">'+esc(kind)+'</span><span class="daily-tag">'+esc(updateKind)+'</span><span class="daily-tag">'+esc(stage)+'</span></div><div class="daily-meta">'+esc(x.law_no||"法令番号の記録なし")+(x.promulgation_date?'<br>この法令の公布日：'+esc(jpDate(x.promulgation_date)):"")+(x.amend_name?'<br>改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||""):"")+(x.amend_promulgation_date?'<br>改正法令公布日：'+esc(jpDate(x.amend_promulgation_date)):"")+(x.enforcement_date?'<br>施行日：'+esc(jpDate(x.enforcement_date))+(x.enforcement_comment?"（"+esc(x.enforcement_comment)+"）":""):"")+'</div>'+(x.law_url?'<div class="daily-meta"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener noreferrer">e-Govで法令本文を確認 ↗</a></div>':"")+'</article>';
  }).join("")).join("");
 }
 function render(){
