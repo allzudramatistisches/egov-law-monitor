@@ -209,6 +209,19 @@ main{max-width:860px;padding:22px 24px 36px}
 .contact-card{margin:18px 0;padding:17px;border:1px solid #dce3eb;border-radius:10px;background:#f8fafc}
 .contact-card h3{margin:0 0 5px;border:0;padding:0}
 .contact-card a{color:#1455a0;font-weight:700;text-underline-offset:3px}
+.contact-form{display:grid;gap:9px;margin-top:20px}
+.contact-form label{font-size:.86rem;font-weight:700;color:#263d59;margin-top:8px}
+.contact-form .required{display:inline-block;margin-left:5px;color:#9b3c35;font-size:.7rem;font-weight:700}
+.contact-form .optional{display:inline-block;margin-left:5px;color:#718096;font-size:.7rem;font-weight:500}
+.contact-form input,.contact-form select,.contact-form textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#23364d;padding:12px 13px;font:inherit;font-size:.9rem;line-height:1.6}
+.contact-form textarea{resize:vertical;min-height:150px}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:2px solid #9bb4d0;outline-offset:1px;border-color:#55789f}
+.contact-form button{justify-self:start;margin-top:12px;border:0;border-radius:8px;background:#17365d;color:#fff;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.contact-form button:disabled{opacity:.6;cursor:wait}
+.contact-status{min-height:1.5em;margin:0;font-size:.86rem;color:#24496f}
+.contact-status.error{color:#a13b35}
+.contact-honeypot{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+
 @media(max-width:600px){.home-feature-grid{grid-template-columns:1fr}.home-feature{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:start}.home-feature-icon{grid-row:span 2}.home-feature h3{margin:1px 0 4px}.home-weekly,.home-bottom{align-items:flex-start;flex-direction:column}.home-secondary{width:100%}.home-hero{padding:25px 21px}.site-info{padding:18px 16px}}
 
 
@@ -289,6 +302,7 @@ main{max-width:860px;padding:22px 24px 36px}
  <h3>事実と分析の区別</h3><p>法令の公布・施行、条文の内容等の事実関係と、制度的意義や自治体実務への影響に関する分析・見解は、可能な限り区別して記述します。</p>
  <h3>更新・訂正</h3><p>掲載内容に誤りや不正確な記述が判明した場合は、確認のうえ必要な訂正を行います。法令や公的資料の更新により、掲載時点の情報が現行制度と異なる場合があります。</p>
  <h3>情報の基準</h3><p>記事の公布日・施行日・対象法令等は、記事内に示す情報及び参照資料を確認してください。個別の情報は、掲載時点・データ取得時点に依存します。</p>
+ <h3>お問い合わせフォームの情報</h3><p>お問い合わせフォームに入力された氏名（任意）、返信先メールアドレス、お問い合わせの種類、件名及び本文は、フォームサービス提供者であるFormspreeを経由して運営者に送信されます。これらの情報は、お問い合わせへの回答、内容確認及び必要な連絡のために利用します。フォームサービスにおける情報の取扱いについては、Formspreeのプライバシーポリシーをご確認ください。不要となった問い合わせ情報は、対応上必要な期間を経過した後、適切に削除します。</p>
  <p class="info-note">ここに記載した方針は、現行の運用を説明するものです。個々の記事の調査範囲やAI利用の詳細は、記事内の編集・調査ノート等もご確認ください。</p>
 </section>
 <section id="site-disclaimer-page" class="site-page site-info panel" hidden>
@@ -318,9 +332,24 @@ main{max-width:860px;padding:22px 24px 36px}
 </section>
 <section id="site-contact-page" class="site-page site-info panel" hidden>
  <div class="info-kicker">CONTACT</div><h2>お問い合わせ・不具合報告</h2>
- <p>記事の誤記、出典リンクの不具合、法令データの表示上の問題などを発見した場合は、次の窓口から報告できます。</p>
- <div class="contact-card"><h3>ご報告いただきたい内容</h3><p>今後、専用の報告窓口を整備する予定です。現時点では、記事の誤記や出典リンクの不具合などを確認した場合、対象記事・該当箇所・参照した資料を手元に控えておいてください。</p></div>
- <p class="info-note">現在、一般利用者向けの専用メール窓口・問い合わせフォームは設けていません。個別の法律相談には対応していません。</p>
+ <p>記事の誤記、出典リンクの不具合、法令データの表示上の問題、機能に関するご意見などをお寄せください。</p>
+ <form id="libra-contact-form" class="contact-form" action="https://formspree.io/f/xyejdaje" method="POST">
+  <input type="hidden" name="_subject" value="LIBRAへのお問い合わせ">
+  <div class="contact-honeypot" aria-hidden="true"><label>この欄には入力しないでください<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+  <label for="contact-category">お問い合わせの種類 <span class="required">必須</span></label>
+  <select id="contact-category" name="category" required><option value="">選択してください</option><option>記事の誤記・内容について</option><option>出典・リンクについて</option><option>法令データ・表示について</option><option>機能の不具合</option><option>ご意見・ご要望</option><option>その他</option></select>
+  <label for="contact-name">お名前・ハンドルネーム <span class="optional">任意</span></label>
+  <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="例：LIBRA利用者">
+  <label for="contact-email">返信先メールアドレス <span class="required">必須</span></label>
+  <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+  <label for="contact-subject">件名 <span class="required">必須</span></label>
+  <input id="contact-subject" name="subject" type="text" maxlength="150" required placeholder="お問い合わせの概要">
+  <label for="contact-message">お問い合わせ内容 <span class="required">必須</span></label>
+  <textarea id="contact-message" name="message" rows="7" maxlength="5000" required placeholder="対象記事のタイトル、該当箇所、発生した状況などを具体的にご記入ください。"></textarea>
+  <button id="contact-submit" type="submit">送信する <span>→</span></button>
+  <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
+ </form>
+ <p class="info-note">送信された情報はFormspreeを経由して運営者に届けられます。お問い合わせへの対応に必要な範囲で利用します。パスワード、マイナンバー、健康情報その他の機微な個人情報は入力しないでください。個別具体的な法律相談、行政機関への申立て・苦情の受付には対応していません。返信をお約束するものではありません。</p>
 </section>
 <section id="law-detail-page" class="panel law-detail-page" hidden><div class="law-detail-toolbar"><a href="./" onclick="return returnFromLawPage(event)">‹ 前の画面に戻る</a><span id="law-detail-loading" class="meta">法令情報を取得しています…</span></div><div id="law-detail-content"></div></section>
 <div id="monitor-app" hidden>
@@ -981,6 +1010,26 @@ function setSitePage(page,updateHistory=true){
  window.scrollTo(0,0);
 }
 document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);});
+const contactForm=$("libra-contact-form");
+if(contactForm){
+ contactForm.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const status=$("contact-status"),submit=$("contact-submit");
+  if(!contactForm.reportValidity())return;
+  status.textContent="送信しています…";status.classList.remove("error");submit.disabled=true;
+  try{
+   const response=await fetch(contactForm.action,{method:"POST",body:new FormData(contactForm),headers:{Accept:"application/json"}});
+   const result=await response.json().catch(()=>({}));
+   if(response.ok){
+    contactForm.reset();status.textContent="お問い合わせを送信しました。ご連絡ありがとうございます。";
+   }else{
+    const detail=Array.isArray(result.errors)?result.errors.map(x=>x.message).join(" "):"";
+    throw new Error(detail||"送信できませんでした。時間をおいて再度お試しください。");
+   }
+  }catch(error){status.textContent=error.message||"通信に失敗しました。時間をおいて再度お試しください。";status.classList.add("error");}
+  finally{submit.disabled=false;}
+ });
+}
 document.addEventListener("keydown",e=>{const control=e.target.closest(".home-feature[data-site-page]");if(!control||!(e.key==="Enter"||e.key===" "))return;e.preventDefault();const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);});
 const brand=document.querySelector(".header-brand");if(brand){brand.setAttribute("role","button");brand.setAttribute("tabindex","0");brand.setAttribute("aria-label","LIBRAホーム");brand.addEventListener("click",()=>setSitePage("home"));brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSitePage("home");}});}
 window.addEventListener("popstate",()=>{const params=new URLSearchParams(location.search),law=params.get("law"),page=params.get("page");if(law){setSitePage("law",false);if(!monitorInitialized){monitorInitialized=true;load().then(()=>renderLawPage(law));}else renderLawPage(law);}else setSitePage(page||"home",false);});
