@@ -696,7 +696,10 @@ function bookmarkStorage(){
 }
 function bookmarkId(issue,article){
  if(article.article_id)return String(article.article_id);
- return "legacy:"+String(issue.id||issue.period||"unknown")+":"+String(article.title||article.law_name||"untitled")+":"+String(article.law_name||"");
+ const source=[article.title,article.law_name,article.amendment_name,article.lead,article.body,article.overview].join("|");
+ let hash=2166136261;
+ for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return "legacy:"+String(issue.id||issue.period||"unknown")+":"+ (hash>>>0).toString(16);
 }
 function isBookmarked(id){try{return bookmarkStorage().bookmarks.some(x=>String(x.id)===String(id));}catch(e){return false;}}
 function bookmarkButton(issue,article){
