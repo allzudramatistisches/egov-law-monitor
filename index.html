@@ -160,6 +160,7 @@ main{max-width:860px;padding:22px 24px 36px}
 .law-detail-section{max-width:760px}
 .law-detail-page{max-width:860px}
 @media(max-width:600px){.law-detail-section{margin:15px 0;padding:13px 0}.related-law-list .law-revision-card{padding:11px}}
+.calendar-day.today{background:#fff0d8!important;border:1px solid #d69a36!important;box-shadow:inset 0 0 0 1px #d69a36}.calendar-day.today .calendar-date-button{color:#75430a}.calendar-day.today .calendar-count{color:#8a5712}.calendar-today-label{font-size:.58rem;line-height:1.1;color:#8a5712;font-weight:800;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -266,7 +267,8 @@ function renderSpotlightCalendar(months){
   const first=new Date(month.getFullYear(),month.getMonth(),1).getDay();
   const days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
   let cells="";
-  for(let i=0;i<first;i++)cells+='<div class="calendar-day outside"></div>';
+   const today=new Date(),isToday=month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth()&&day===today.getDate();
+   cells+='<div class="calendar-day'+(items.length?' has-items':'')+(isToday?' today':'')+(selectedCalendarDate===date?' selected':'')+'"><button type="button" class="calendar-date-button"'+(isToday?' aria-current="date"':'')+' onclick="selectCalendarDate(\''+date+'\')"><span>'+day+'</span>'+(items.length?'<span class="calendar-count">'+items.length+'件</span>':"")+(isToday?'<span class="calendar-today-label">今日</span>':"")+'</button></div>';
   for(let day=1;day<=days;day++){
    const items=byDay[day]||[],date=month.getFullYear()+"-"+String(month.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
    cells+='<div class="calendar-day'+(items.length?' has-items':'')+(selectedCalendarDate===date?' selected':'')+'"><button type="button" class="calendar-date-button" onclick="selectCalendarDate(\''+date+'\')"><span>'+day+'</span>'+(items.length?'<span class="calendar-count">'+items.length+'件</span>':"")+'</button></div>';
