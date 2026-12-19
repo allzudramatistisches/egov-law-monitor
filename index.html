@@ -261,6 +261,7 @@ main{max-width:860px;padding:22px 24px 36px}
 .menu-version strong{font-size:.88rem;color:#17365d;font-variant-numeric:tabular-nums}
 .menu-version small{font-size:.68rem;color:#778397}
 .site-version{display:inline-block;margin-top:5px;font-size:.68rem;color:#8290a0;letter-spacing:.025em}
+.daily-day-group{border:1px solid var(--line,#d9dce3);border-radius:10px;margin:0 0 10px;overflow:hidden;background:var(--surface,#fff)}.daily-day-group>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;background:var(--surface-soft,#f5f6f8)}.daily-day-group>summary::-webkit-details-marker{display:none}.daily-day-group>summary:before{content:"＋";font-weight:700;color:var(--muted,#687080)}.daily-day-group[open]>summary:before{content:"−"}.daily-day-date{flex:1}.daily-day-count{font-variant-numeric:tabular-nums;color:var(--muted,#687080)}.daily-day-toggle{font-size:.82em;color:var(--muted,#687080)}.daily-day-group[open] .daily-day-toggle{font-size:0}.daily-day-group[open] .daily-day-toggle:after{content:"折りたたむ";font-size:1rem}.daily-day-items{padding:0 12px 12px}.daily-day-items .daily-item{margin-top:10px}@media(max-width:600px){.daily-day-group>summary{padding:12px;gap:8px}.daily-day-items{padding:0 8px 8px}}
 </style>
 </head>
 <body>
@@ -576,12 +577,12 @@ function renderDailyDashboard(){
  const fetched=window.dailyFetchedAt||"";$("daily-fetched-at").textContent=fetched?"取得："+new Date(fetched).toLocaleString("ja-JP"):"";
  if(!filtered.length){host.innerHTML='<div class="empty">条件に一致する更新情報はありません。</div>';return;}
  const groups=new Map();filtered.forEach(x=>{const k=x.update_date||"日付不明";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
- host.innerHTML=Array.from(groups.entries()).map(([date,items])=>'<div class="daily-date-heading"><span>'+esc(fmt(date))+'</span><span>'+items.length+'件</span></div>'+items.map(x=>{
+ host.innerHTML=Array.from(groups.entries()).map(([date,items])=>'<details class="daily-day-group"><summary><span class="daily-day-date">'+esc(fmt(date))+'</span><span class="daily-day-count">'+items.length+'件</span><span class="daily-day-toggle">展開</span></summary><div class="daily-day-items">'+items.map(x=>{
   const stage=x.enforcement_flag==="1"?"未施行":x.enforcement_flag==="0"?"施行済み":"施行状況不明";
   const kind=x.law_type||"種別不明";
   const updateKind=x.amend_name?"改正法令に伴う更新":"新規制定・その他の更新";
   return '<article class="daily-item"><h3><a href="?law='+encodeURIComponent(x.law_id||"")+'">'+esc(x.law_name||"法令名不明")+'</a></h3><div><span class="daily-tag">'+esc(kind)+'</span><span class="daily-tag">'+esc(updateKind)+'</span><span class="daily-tag">'+esc(stage)+'</span></div><div class="daily-meta">'+esc(x.law_no||"法令番号の記録なし")+(x.promulgation_date?'<br>この法令の公布日：'+esc(jpDate(x.promulgation_date)):"")+(x.amend_name?'<br>改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||""):"")+(x.amend_promulgation_date?'<br>改正法令公布日：'+esc(jpDate(x.amend_promulgation_date)):"")+(x.enforcement_date?'<br>施行日：'+esc(jpDate(x.enforcement_date))+(x.enforcement_comment?"（"+esc(x.enforcement_comment)+"）":""):"")+'</div>'+(x.law_url?'<div class="daily-meta"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener noreferrer">e-Govで法令本文を確認 ↗</a></div>':"")+'</article>';
- }).join("")).join("");
+ }).join("")+'</div></details>').join("");
 }
 function render(){
  const q=$("q").value.trim().toLowerCase(),from=$("from").value.replaceAll("-",""),to=$("to").value.replaceAll("-",""),kind=$("kind").value;
