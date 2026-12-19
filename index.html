@@ -851,28 +851,6 @@ function renderBookmarks(){
    return '<div class="bookmark-saved-item"><div class="bookmark-saved-meta"><span>掲載号：'+esc(issue.period||"不明")+'</span><span>保存日：'+esc(date)+'</span></div>'+renderWeeklyIssue({period:issue.period||"保存記事",generated_at:issue.generated_at,model:issue.model,editorial_note:issue.editorial_note,articles:[article]})+'</div>';
   }).join(""):'<div class="bookmark-empty">保存した記事はありません。<br>LIBRA WEEKLYの記事にある「☆ 保存」から登録できます。</div>';
  }catch(e){status.innerHTML='<div class="bookmark-storage-warning">ブックマークデータを読み込めませんでした。データを保護するため、保存・解除は停止しています。詳細：'+esc(e.message)+'</div>';host.innerHTML="";}
- let activeSitePage="home",monitorInitialized=false;
-const sitePageIds={home:"site-home-page",monitor:"monitor-app",about:"site-about-page",guide:"site-guide-page",policy:"site-policy-page",disclaimer:"site-disclaimer-page",contact:"site-contact-page",law:"law-detail-page"};
-function initializeMonitor(){if(monitorInitialized)return;monitorInitialized=true;load();loadWeeklyColumns();}
-function setSitePage(page,updateHistory=true){
- const allowed=Object.prototype.hasOwnProperty.call(sitePageIds,page)?page:"home";
- activeSitePage=allowed;
- Object.entries(sitePageIds).forEach(([key,id])=>{const el=$(id);if(el)el.hidden=key!==allowed;});
- const menu=$("header-menu");if(menu)menu.hidden=true;
- const menuButton=$("header-menu-button");if(menuButton)menuButton.setAttribute("aria-expanded","false");
- if(allowed==="monitor"){
-  $("law-detail-page").hidden=true;
-  document.querySelectorAll(".top-tabs,.panel.notice,.footer").forEach(el=>el.hidden=false);
-  setPageMode(pageMode);
-  initializeMonitor();
- }
- if(allowed==="law"){$("law-detail-page").hidden=false;}
- if(updateHistory){const url=new URL(location.href);url.searchParams.delete("law");if(allowed==="home")url.searchParams.delete("page");else if(allowed==="law")url.searchParams.delete("page");else url.searchParams.set("page",allowed);history.pushState({sitePage:allowed},"",url);}
- window.scrollTo(0,0);
-}
-document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;setSitePage(control.dataset.sitePage);});
-const brand=document.querySelector(".header-brand");if(brand){brand.setAttribute("role","button");brand.setAttribute("tabindex","0");brand.setAttribute("aria-label","LIBRAホーム");brand.addEventListener("click",()=>setSitePage("home"));brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSitePage("home");}});}
-window.addEventListener("popstate",()=>{const params=new URLSearchParams(location.search),law=params.get("law"),page=params.get("page");if(law){setSitePage("law",false);if(!monitorInitialized){monitorInitialized=true;load().then(()=>renderLawPage(law));}else renderLawPage(law);}else setSitePage(page||"home",false);});
 
 updateBookmarkMenuCount();
 }
@@ -955,6 +933,30 @@ async function renderLawPage(lawId){
   prepareLawPageRevisionTexts(revisions,host);
  }catch(e){$('law-detail-loading').textContent='取得エラー';host.innerHTML='<div class="empty error">法令詳細を取得できませんでした：'+esc(e.message)+'</div>';}
 }
+
+ let activeSitePage="home",monitorInitialized=false;
+const sitePageIds={home:"site-home-page",monitor:"monitor-app",about:"site-about-page",guide:"site-guide-page",policy:"site-policy-page",disclaimer:"site-disclaimer-page",contact:"site-contact-page",law:"law-detail-page"};
+function initializeMonitor(){if(monitorInitialized)return;monitorInitialized=true;load();loadWeeklyColumns();}
+function setSitePage(page,updateHistory=true){
+ const allowed=Object.prototype.hasOwnProperty.call(sitePageIds,page)?page:"home";
+ activeSitePage=allowed;
+ Object.entries(sitePageIds).forEach(([key,id])=>{const el=$(id);if(el)el.hidden=key!==allowed;});
+ const menu=$("header-menu");if(menu)menu.hidden=true;
+ const menuButton=$("header-menu-button");if(menuButton)menuButton.setAttribute("aria-expanded","false");
+ if(allowed==="monitor"){
+  $("law-detail-page").hidden=true;
+  document.querySelectorAll(".top-tabs,.panel.notice,.footer").forEach(el=>el.hidden=false);
+  setPageMode(pageMode);
+  initializeMonitor();
+ }
+ if(allowed==="law"){$("law-detail-page").hidden=false;}
+ if(updateHistory){const url=new URL(location.href);url.searchParams.delete("law");if(allowed==="home")url.searchParams.delete("page");else if(allowed==="law")url.searchParams.delete("page");else url.searchParams.set("page",allowed);history.pushState({sitePage:allowed},"",url);}
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;setSitePage(control.dataset.sitePage);});
+const brand=document.querySelector(".header-brand");if(brand){brand.setAttribute("role","button");brand.setAttribute("tabindex","0");brand.setAttribute("aria-label","LIBRAホーム");brand.addEventListener("click",()=>setSitePage("home"));brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSitePage("home");}});}
+window.addEventListener("popstate",()=>{const params=new URLSearchParams(location.search),law=params.get("law"),page=params.get("page");if(law){setSitePage("law",false);if(!monitorInitialized){monitorInitialized=true;load().then(()=>renderLawPage(law));}else renderLawPage(law);}else setSitePage(page||"home",false);});
+
 
 updateBookmarkMenuCount();
 ["q","from","to","kind"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{currentPage=1;render()}));$("reload").addEventListener("click",load);
