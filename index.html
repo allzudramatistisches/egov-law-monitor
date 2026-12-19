@@ -223,7 +223,18 @@ main{max-width:860px;padding:22px 24px 36px}
 .daily-item h3{font-size:.96rem;line-height:1.6;margin:0 0 5px;color:#17365d}
 .daily-item .daily-meta{font-size:.76rem;line-height:1.7;color:#64748b}
 .daily-item a{color:inherit;text-decoration:none}
-.daily-date-heading{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;margin:14px 0 3px;border-radius:7px;background:#edf2f7;color:#24496f;font-size:.83rem;font-weight:750}
+.daily-day-group{margin:9px 0;border:1px solid #dce3eb;border-radius:9px;background:#fff;overflow:hidden}
+.daily-day-group>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:13px 14px;background:#edf2f7;color:#24496f;font-size:.86rem;font-weight:750}
+.daily-day-group>summary::-webkit-details-marker{display:none}
+.daily-day-group>summary:before{content:"＋";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#fff;color:#315778;font-size:.8rem}
+.daily-day-group[open]>summary:before{content:"−"}
+.daily-day-date{flex:1}
+.daily-day-count{font-variant-numeric:tabular-nums;color:#526b84}
+.daily-day-action{font-size:.7rem;font-weight:600;color:#718096}
+.daily-day-group[open] .daily-day-action{font-size:0}
+.daily-day-group[open] .daily-day-action:after{content:"折りたたむ";font-size:.7rem}
+.daily-day-content{padding:0 13px 4px}
+.daily-day-content .daily-item:first-child{padding-top:13px}
 .daily-tag{display:inline-block;padding:3px 7px;margin:0 5px 4px 0;border-radius:4px;background:#e8eef6;color:#334e6f;font-size:.68rem}
 .daily-note{margin-top:16px;padding:10px 12px;background:#f8fafc;border-radius:8px}
 @media(max-width:600px){.home-news-grid{grid-template-columns:1fr;gap:9px}.home-news-card{padding:16px}.daily-filters{grid-template-columns:1fr 1fr}.daily-filters input{grid-column:1/-1}.daily-summary{gap:6px}.daily-stat{padding:10px}.daily-stat strong{font-size:1.25rem}.daily-results-head{align-items:flex-start;flex-direction:column}}
@@ -576,12 +587,12 @@ function renderDailyDashboard(){
  const fetched=window.dailyFetchedAt||"";$("daily-fetched-at").textContent=fetched?"取得："+new Date(fetched).toLocaleString("ja-JP"):"";
  if(!filtered.length){host.innerHTML='<div class="empty">条件に一致する更新情報はありません。</div>';return;}
  const groups=new Map();filtered.forEach(x=>{const k=x.update_date||"日付不明";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);});
- host.innerHTML=Array.from(groups.entries()).map(([date,items])=>'<div class="daily-date-heading"><span>'+esc(fmt(date))+'</span><span>'+items.length+'件</span></div>'+items.map(x=>{
+ host.innerHTML=Array.from(groups.entries()).map(([date,items])=>'<details class="daily-day-group"><summary><span class="daily-day-date">'+esc(fmt(date))+'</span><span class="daily-day-count">'+items.length+'件</span><span class="daily-day-action" aria-hidden="true">展開</span></summary><div class="daily-day-content">'+items.map(x=>{
   const stage=x.enforcement_flag==="1"?"未施行":x.enforcement_flag==="0"?"施行済み":"施行状況不明";
   const kind=x.law_type||"種別不明";
   const updateKind=x.amend_name?"改正法令に伴う更新":"新規制定・その他の更新";
   return '<article class="daily-item"><h3><a href="?law='+encodeURIComponent(x.law_id||"")+'">'+esc(x.law_name||"法令名不明")+'</a></h3><div><span class="daily-tag">'+esc(kind)+'</span><span class="daily-tag">'+esc(updateKind)+'</span><span class="daily-tag">'+esc(stage)+'</span></div><div class="daily-meta">'+esc(x.law_no||"法令番号の記録なし")+(x.promulgation_date?'<br>この法令の公布日：'+esc(jpDate(x.promulgation_date)):"")+(x.amend_name?'<br>改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||""):"")+(x.amend_promulgation_date?'<br>改正法令公布日：'+esc(jpDate(x.amend_promulgation_date)):"")+(x.enforcement_date?'<br>施行日：'+esc(jpDate(x.enforcement_date))+(x.enforcement_comment?"（"+esc(x.enforcement_comment)+"）":""):"")+'</div>'+(x.law_url?'<div class="daily-meta"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener noreferrer">e-Govで法令本文を確認 ↗</a></div>':"")+'</article>';
- }).join("")).join("");
+ }).join("")+'</div></details>').join("");
 }
 function render(){
  const q=$("q").value.trim().toLowerCase(),from=$("from").value.replaceAll("-",""),to=$("to").value.replaceAll("-",""),kind=$("kind").value;
