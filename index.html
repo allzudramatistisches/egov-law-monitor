@@ -166,12 +166,137 @@ main{max-width:860px;padding:22px 24px 36px}
 
 /* Hide the global navigation while a law detail page is displayed. */
 .top-tabs[hidden]{display:none!important}
+
+/* LIBRA public-facing portal and guidance pages */
+.header-brand{cursor:pointer}
+.header-menu{max-height:min(78vh,620px);overflow:auto}
+.header-menu button{font-size:.88rem;line-height:1.45}
+.menu-divider{height:1px;background:#e5eaf0;margin:5px 7px}
+.site-page{max-width:812px;margin:0 auto}
+.site-page[hidden],#monitor-app[hidden]{display:none!important}
+.site-home{padding:0 0 18px}
+.home-hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#102b4b 0%,#173a61 58%,#102b4b 100%);color:#f7f3e8;border:1px solid #294b6d;border-radius:15px;padding:clamp(25px,6vw,48px);margin:0 0 30px;box-shadow:0 5px 18px #10233d12}
+.home-hero:after{content:"";position:absolute;width:240px;height:240px;right:-75px;top:-85px;border:1px solid #d9c99b33;border-radius:50%;box-shadow:0 0 0 22px #d9c99b0b,0 0 0 48px #d9c99b08;pointer-events:none}
+.home-brandline{display:flex;align-items:center;gap:9px;color:#d9c99b;font-size:.68rem;font-weight:750;letter-spacing:.16em}
+.home-mark{font-size:1.6rem}
+.home-kicker,.info-kicker{font-family:Georgia,serif;font-size:.78rem;letter-spacing:.22em;font-weight:800;color:#c8b987;margin-top:20px}
+.home-hero h2{font-size:clamp(1.55rem,4.5vw,2.35rem);line-height:1.55;letter-spacing:.015em;color:#fff7e5;margin:9px 0 12px;position:relative;z-index:1}
+.home-hero p{max-width:600px;color:#e2e8f0;font-size:.94rem;line-height:1.9;margin:0 0 22px;position:relative;z-index:1}
+.home-primary,.home-secondary{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 16px;border-radius:8px;font-size:.88rem;font-weight:750}
+.home-primary{background:#f1ead8;color:#17365d;border:1px solid #d9c99b;position:relative;z-index:1}
+.home-primary span,.home-secondary span{font-size:1.1rem}
+.home-section{margin:0 0 28px}
+.home-section-heading>span{font-size:.68rem;letter-spacing:.18em;font-weight:800;color:#71839a}
+.home-section-heading h2{font-size:1.16rem;line-height:1.6;color:#17365d;margin:5px 0 15px}
+.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-feature{background:#fff;border:1px solid #dce3eb;border-radius:10px;padding:15px;min-width:0}
+.home-feature-icon{font-size:1.45rem;color:#54708f}
+.home-feature h3{font-size:.91rem;color:#17365d;margin:8px 0 6px}
+.home-feature p{font-size:.8rem;line-height:1.75;color:#5c6878;margin:0}
+.home-weekly,.home-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 21px;border:1px solid #dce3eb;border-radius:11px;background:#fff;margin:0 0 14px}
+.home-weekly h2,.home-bottom h2{font-family:Georgia,serif;font-size:1.25rem;letter-spacing:.05em;color:#17365d;margin:3px 0 5px}
+.home-weekly p,.home-bottom p{font-size:.82rem;line-height:1.7;color:#5c6878;margin:0;max-width:540px}
+.home-weekly .home-kicker,.home-bottom .home-kicker{margin:0;color:#71839a;font-size:.65rem}
+.home-secondary{flex:0 0 auto;background:#edf2f7;color:#17365d;border:1px solid #cbd8e7}
+.site-info{padding:clamp(18px,4vw,30px);line-height:1.9}
+.site-info h2{font-size:1.5rem;color:#17365d;margin:3px 0 18px}
+.site-info h3{font-size:1rem;color:#24496f;margin:24px 0 7px;padding-left:10px;border-left:3px solid #9aabc0}
+.site-info p,.site-info li{font-size:.9rem;line-height:1.9;color:#344256}
+.site-info ul,.site-info ol{padding-left:1.5em}
+.site-info .info-kicker{margin:0;color:#71839a}
+.site-info .info-lead{font-size:1.08rem;font-weight:700;color:#243f5e;line-height:1.8;margin:0 0 16px}
+.info-note{margin-top:22px;padding:12px 14px;border-left:3px solid #c2a86e;background:#f8f6f0;color:#596575!important;font-size:.82rem!important}
+.contact-card{margin:18px 0;padding:17px;border:1px solid #dce3eb;border-radius:10px;background:#f8fafc}
+.contact-card h3{margin:0 0 5px;border:0;padding:0}
+.contact-card a{color:#1455a0;font-weight:700;text-underline-offset:3px}
+@media(max-width:600px){.home-feature-grid{grid-template-columns:1fr}.home-feature{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:start}.home-feature-icon{grid-row:span 2}.home-feature h3{margin:1px 0 4px}.home-weekly,.home-bottom{align-items:flex-start;flex-direction:column}.home-secondary{width:100%}.home-hero{padding:25px 21px}.site-info{padding:18px 16px}}
+
 </style>
 </head>
 <body>
-<header><div class="header-brand"><svg class="header-logo" viewBox="0 0 100 100" role="img" aria-label="天秤と望遠鏡のLIBRAロゴ" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 5l2.5 7.5L60 15l-7.5 2.5L50 25l-2.5-7.5L40 15l7.5-2.5z" fill="currentColor" stroke="none"/><path d="M50 28v9M18 39h64M50 37v30M18 39L9 62M18 39l9 23M82 39l-9 23M82 39l9 23"/><path d="M7 62q11 9 22 0M71 62q11 9 22 0M50 67l-9 20M50 67l9 20M41 87h18"/><path d="M22 82L64 47" stroke-width="7"/><path d="M57 43l12 12M18 85l8 8M63 42l8 8" stroke-width="2"/><path d="M32 76l7 7M50 54l7 7" stroke-width="1.5"/><circle cx="50" cy="37" r="3" fill="currentColor" stroke="none"/><circle cx="18" cy="39" r="3" fill="currentColor" stroke="none"/><circle cx="82" cy="39" r="3" fill="currentColor" stroke="none"/></g><g fill="currentColor"><circle cx="14" cy="17" r="1.2"/><circle cx="83" cy="15" r="1.3"/><circle cx="91" cy="30" r="1"/><circle cx="10" cy="32" r="1"/></g></svg><div class="header-copy"><h1>LIBRA</h1><div class="header-product-name">法令改正モニター</div><div class="sub">LAW &amp; GOVERNANCE MONITOR</div></div></div><button id="header-menu-button" class="header-menu-button" type="button" aria-label="その他のメニュー" aria-expanded="false">⋯</button><div id="header-menu" class="header-menu" hidden><button type="button" id="menu-archive">LIBRA WEEKLY｜バックナンバー</button><button type="button" id="menu-bookmarks">ブックマーク <span id="bookmark-menu-count" class="bookmark-menu-count" hidden></span></button></div></header>
+<header><div class="header-brand"><svg class="header-logo" viewBox="0 0 100 100" role="img" aria-label="天秤と望遠鏡のLIBRAロゴ" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 5l2.5 7.5L60 15l-7.5 2.5L50 25l-2.5-7.5L40 15l7.5-2.5z" fill="currentColor" stroke="none"/><path d="M50 28v9M18 39h64M50 37v30M18 39L9 62M18 39l9 23M82 39l-9 23M82 39l9 23"/><path d="M7 62q11 9 22 0M71 62q11 9 22 0M50 67l-9 20M50 67l9 20M41 87h18"/><path d="M22 82L64 47" stroke-width="7"/><path d="M57 43l12 12M18 85l8 8M63 42l8 8" stroke-width="2"/><path d="M32 76l7 7M50 54l7 7" stroke-width="1.5"/><circle cx="50" cy="37" r="3" fill="currentColor" stroke="none"/><circle cx="18" cy="39" r="3" fill="currentColor" stroke="none"/><circle cx="82" cy="39" r="3" fill="currentColor" stroke="none"/></g><g fill="currentColor"><circle cx="14" cy="17" r="1.2"/><circle cx="83" cy="15" r="1.3"/><circle cx="91" cy="30" r="1"/><circle cx="10" cy="32" r="1"/></g></svg><div class="header-copy"><h1>LIBRA</h1><div class="header-product-name">法令改正モニター</div><div class="sub">LAW &amp; GOVERNANCE MONITOR</div></div></div><button id="header-menu-button" class="header-menu-button" type="button" aria-label="その他のメニュー" aria-expanded="false">⋯</button><div id="header-menu" class="header-menu" hidden>
+<button type="button" data-site-page="home">LIBRA ホーム</button>
+<button type="button" data-site-page="monitor">法令改正モニター</button>
+<button type="button" data-site-page="about">LIBRAについて</button>
+<button type="button" data-site-page="guide">機能ガイド</button>
+<button type="button" id="menu-archive">LIBRA WEEKLY｜バックナンバー</button>
+<button type="button" id="menu-bookmarks">ブックマーク <span id="bookmark-menu-count" class="bookmark-menu-count" hidden></span></button>
+<div class="menu-divider"></div>
+<button type="button" data-site-page="policy">編集方針・情報の取扱い</button>
+<button type="button" data-site-page="disclaimer">免責事項・留意事項</button>
+<button type="button" data-site-page="contact">お問い合わせ・不具合報告</button>
+</div></header>
 <main>
+<section id="site-home-page" class="site-page site-home">
+ <div class="home-hero">
+  <div class="home-brandline"><span class="home-mark">⚖</span><span>LAW &amp; GOVERNANCE MONITOR</span></div>
+  <div class="home-kicker">LIBRA</div>
+  <h2>法令の動きを捉え、<br>行政の実務につなぐ。</h2>
+  <p>重要な法令改正を観測し、その背景・法的効果・自治体実務への影響を読み解く専門情報メディア。</p>
+  <button type="button" class="home-primary" data-site-page="monitor">法令改正モニターを開く <span>→</span></button>
+ </div>
+ <section class="home-section">
+  <div class="home-section-heading"><span>MONITORING</span><h2>法令改正を、見つける・理解する・追跡する。</h2></div>
+  <div class="home-feature-grid">
+   <article class="home-feature"><span class="home-feature-icon">▤</span><h3>法令改正ニュース</h3><p>重要な改正を選定し、制度の背景、法的効果、自治体実務への影響を解説します。</p></article>
+   <article class="home-feature"><span class="home-feature-icon">▦</span><h3>施行スケジュール</h3><p>法令の施行予定をリストやカレンダーで確認し、施行時期を把握できます。</p></article>
+   <article class="home-feature"><span class="home-feature-icon">⌕</span><h3>法令検索・改正履歴</h3><p>法令名や法令番号から検索し、条文や改正履歴、新旧対照を確認できます。</p></article>
+  </div>
+ </section>
+ <section class="home-weekly">
+  <div><div class="home-kicker">WEEKLY EDITION</div><h2>LIBRA WEEKLY</h2><p>毎週水曜日更新。重要な法令改正を選定し、一次資料を基に解説します。</p></div>
+  <button type="button" class="home-secondary" data-site-page="monitor">最新号を読む <span>→</span></button>
+ </section>
+ <section class="home-bottom">
+  <div><div class="home-kicker">ABOUT LIBRA</div><h2>法令情報を、行政実務の視点から。</h2><p>LIBRAの目的、編集方針、情報の取扱いについてご案内します。</p></div>
+  <button type="button" class="home-secondary" data-site-page="about">LIBRAについて <span>→</span></button>
+ </section>
+</section>
+<section id="site-about-page" class="site-page site-info panel" hidden>
+ <div class="info-kicker">ABOUT LIBRA</div><h2>LIBRAについて</h2>
+ <p class="info-lead">法令の動きを捉え、行政の実務につなぐ。</p>
+ <p>LIBRAは、重要な法令改正を観測し、その背景、法的効果及び自治体実務への影響を整理・解説する情報メディアです。</p>
+ <h3>目的</h3><p>法令改正に関する情報を継続的に収集・整理し、行政に携わる人が制度の変化を把握し、実務上の検討につなげるための手掛かりを提供することを目的としています。</p>
+ <h3>主な対象読者</h3><p>地方公共団体の職員をはじめ、法令改正、行政法、地方自治、公共政策に関心を持つ方を想定しています。</p>
+ <h3>名称について</h3><p>LIBRAは、天秤を意味する言葉です。法令や制度を多角的に観測し、根拠に基づいて整理する姿勢を表しています。</p>
+ <h3>提供する情報</h3><ul><li>法令改正に関するニュース・解説（LIBRA WEEKLY）</li><li>法令の検索及び改正履歴の確認</li><li>施行スケジュールの確認</li></ul>
+ <p class="info-note">LIBRAは公的機関の公式サイトではなく、独立した情報提供サイトです。</p>
+</section>
+<section id="site-guide-page" class="site-page site-info panel" hidden>
+ <div class="info-kicker">USER GUIDE</div><h2>機能ガイド</h2><p class="info-lead">目的に応じて、各機能をご利用ください。</p>
+ <h3>法令改正ニュース</h3><p>重要な法令改正を選定し、概要だけでなく、改正の背景、法的効果、自治体実務への影響を解説します。記事の分野タグや重要度を手掛かりに、関心のある情報を探せます。</p>
+ <h3>分野別検索・バックナンバー</h3><p>過去のLIBRA WEEKLY記事を、法令名、改正内容、分野タグ、重要度などから検索できます。</p>
+ <h3>施行スケジュール</h3><p>法令の施行予定をリスト又はカレンダーで表示します。表示対象や収録範囲にはデータ上の制約があるため、重要な施行日は官報や所管府省の資料でも確認してください。</p>
+ <h3>法令検索</h3><p>法令名、改正法令名、法令番号等から法令情報を検索できます。法令を選択すると、基本情報や改正履歴を確認できます。</p>
+ <h3>条文表示・新旧対照</h3><p>法令個別ページの改正履歴から、取得可能な時点の条文を表示したり、改正前後の条文を比較したりできます。APIの収録状況によって表示できない場合があります。</p>
+ <h3>ブックマーク</h3><p>記事の「保存」からブックマークできます。保存データは利用中のブラウザ内に保存され、他の端末・ブラウザとは同期されません。ブラウザのデータ消去等により失われる場合があります。</p>
+ <h3>利用の流れ</h3><ol><li>ニュースや検索から関心のある改正を見つける。</li><li>記事で概要・法的効果・実務上の論点を把握する。</li><li>出典リンクから官報、法令本文、所管府省資料等を確認する。</li><li>必要に応じて施行日や改正履歴を確認し、実務上の検討につなげる。</li></ol>
+</section>
+<section id="site-policy-page" class="site-page site-info panel" hidden>
+ <div class="info-kicker">EDITORIAL POLICY</div><h2>編集方針・情報の取扱い</h2>
+ <h3>情報源</h3><p>法令本文、官報、国会・所管府省等の公的資料及びe-Gov法令APIなど、確認可能な資料を重視します。記事には可能な範囲で出典・参考資料へのリンクを掲載します。</p>
+ <h3>記事の作成</h3><p>LIBRA WEEKLYの記事は、公開資料の調査・整理を経て作成します。AIによる文章生成・編集を利用する場合があります。AIが生成した内容をそのまま法的根拠として扱うことは想定していません。</p>
+ <h3>事実と分析の区別</h3><p>法令の公布・施行、条文の内容等の事実関係と、制度的意義や自治体実務への影響に関する分析・見解は、可能な限り区別して記述します。</p>
+ <h3>更新・訂正</h3><p>掲載内容に誤りや不正確な記述が判明した場合は、確認のうえ必要な訂正を行います。法令や公的資料の更新により、掲載時点の情報が現行制度と異なる場合があります。</p>
+ <h3>情報の基準</h3><p>記事の公布日・施行日・対象法令等は、記事内に示す情報及び参照資料を確認してください。個別の情報は、掲載時点・データ取得時点に依存します。</p>
+ <p class="info-note">ここに記載した方針は、現行の運用を説明するものです。個々の記事の調査範囲やAI利用の詳細は、記事内の編集・調査ノート等もご確認ください。</p>
+</section>
+<section id="site-disclaimer-page" class="site-page site-info panel" hidden>
+ <div class="info-kicker">NOTICE</div><h2>免責事項・留意事項</h2>
+ <h3>情報の性質</h3><p>本サイトは法令改正等に関する情報提供を目的とするものであり、法令・行政実務に関する個別具体的な法律相談又は専門的助言を提供するものではありません。</p>
+ <h3>正確性・完全性</h3><p>掲載情報の正確性・完全性・最新性の確保に努めますが、これらを保証するものではありません。AIによる生成・編集を含むため、誤り、脱落又は解釈上の不正確さが含まれる可能性があります。</p>
+ <h3>一次資料の確認</h3><p>実務上の判断、権利義務に関わる判断又は法令適用に当たっては、必ず官報、法令本文、所管府省の通知・通達等の一次資料を確認してください。</p>
+ <h3>外部サイト</h3><p>本サイトからリンクする外部サイトの内容、提供状況及び安全性について、LIBRAは管理又は保証しません。</p>
+ <h3>利用に伴う責任</h3><p>本サイトの情報を利用したことにより生じた損害等について、法令上認められる範囲で責任を負いません。利用者自身の責任で情報を確認し、判断してください。</p>
+</section>
+<section id="site-contact-page" class="site-page site-info panel" hidden>
+ <div class="info-kicker">CONTACT</div><h2>お問い合わせ・不具合報告</h2>
+ <p>記事の誤記、出典リンクの不具合、法令データの表示上の問題などを発見した場合は、次の窓口から報告できます。</p>
+ <div class="contact-card"><h3>ご報告いただきたい内容</h3><p>今後、専用の報告窓口を整備する予定です。現時点では、記事の誤記や出典リンクの不具合などを確認した場合、対象記事・該当箇所・参照した資料を手元に控えておいてください。</p></div>
+ <p class="info-note">現在、一般利用者向けの専用メール窓口・問い合わせフォームは設けていません。個別の法律相談には対応していません。</p>
+</section>
 <section id="law-detail-page" class="panel law-detail-page" hidden><div class="law-detail-toolbar"><a href="./" onclick="return returnFromLawPage(event)">‹ 前の画面に戻る</a><span id="law-detail-loading" class="meta">法令情報を取得しています…</span></div><div id="law-detail-content"></div></section>
+<div id="monitor-app" hidden>
 <nav class="top-tabs" aria-label="メインメニュー"><button id="tab-news" type="button" aria-selected="true">法令改正ニュース</button><button id="tab-schedule" type="button" aria-selected="false">施行スケジュール</button><button id="tab-search" type="button" aria-selected="false">法令検索</button></nav>
 <div id="news-mode-content">
 <section id="weekly-columns-panel"><div class="weekly-masthead"><h2>LIBRA WEEKLY</h2><div class="meta">公的資料に基づき、重要な法令改正を選定。背景・法的効果・自治体実務への影響を解説します。</div></div><div id="weekly-columns"><div class="empty">コラムを読み込んでいます…</div></div><button type="button" class="archive-link" id="open-weekly-archive">バックナンバーはこちら　›</button><div class="api-note">AIによる自動生成記事です。法令本文・官報・所管府省の資料を必ず確認してください。</div></section>
@@ -208,6 +333,7 @@ main{max-width:860px;padding:22px 24px 36px}
 本サイトはe-Gov法令API Version 1の更新法令一覧と、Version 2の法令一覧を利用します。法令全件の一覧情報は毎日取得し、条文本文・改正履歴は選択時にe-Gov APIから取得します。法令データの収録範囲・更新状況はe-Gov公式情報に依存します。重要な改正は必ず官報・所管府省・e-Gov法令検索の原資料で確認してください。
 </section>
 <div class="footer">情報源：e-Gov法令検索 法令API ／ 最終取得日時はデータ表示欄に記載</div>
+</div>
 </main>
 <script>
 const $=id=>document.getElementById(id);let records=[],catalogRecords=[],mode="updates",pageMode="news",currentPage=1;const PAGE_SIZE=50;
@@ -725,7 +851,8 @@ function renderBookmarks(){
    return '<div class="bookmark-saved-item"><div class="bookmark-saved-meta"><span>掲載号：'+esc(issue.period||"不明")+'</span><span>保存日：'+esc(date)+'</span></div>'+renderWeeklyIssue({period:issue.period||"保存記事",generated_at:issue.generated_at,model:issue.model,editorial_note:issue.editorial_note,articles:[article]})+'</div>';
   }).join(""):'<div class="bookmark-empty">保存した記事はありません。<br>LIBRA WEEKLYの記事にある「☆ 保存」から登録できます。</div>';
  }catch(e){status.innerHTML='<div class="bookmark-storage-warning">ブックマークデータを読み込めませんでした。データを保護するため、保存・解除は停止しています。詳細：'+esc(e.message)+'</div>';host.innerHTML="";}
- updateBookmarkMenuCount();
+
+updateBookmarkMenuCount();
 }
 function renderWeeklyIssue(issue){
  return '<section class="weekly-issue"><h3>'+esc(issue.period||issue.id||"週刊号")+'</h3><details class="editorial-notes"><summary>編集・調査ノート｜生成情報・選定理由・留保事項</summary><div class="notice"><div>生成日時：'+esc(issue.generated_at||"記録なし")+' ／ 使用モデル：'+esc(issue.model||"記録なし")+'</div><div style="margin-top:8px">'+esc(issue.editorial_note||"選定理由・調査上の留保事項は記録されていません。")+'</div></div></details>'+
@@ -766,8 +893,8 @@ $("tab-schedule").addEventListener("click",()=>setPageMode("schedule"));
 $("tab-search").addEventListener("click",()=>setPageMode("search"));
 $("open-weekly-archive").addEventListener("click",()=>setPageMode("archive"));
 $("header-menu-button").addEventListener("click",()=>{const m=$("header-menu");m.hidden=!m.hidden;$("header-menu-button").setAttribute("aria-expanded",String(!m.hidden));});
-$("menu-archive").addEventListener("click",()=>setPageMode("archive"));
-$("menu-bookmarks").addEventListener("click",()=>setPageMode("bookmarks"));
+$("menu-archive").addEventListener("click",()=>{setSitePage("monitor");setPageMode("archive");});
+$("menu-bookmarks").addEventListener("click",()=>{setSitePage("monitor");setPageMode("bookmarks");});
 document.addEventListener("click",e=>{const button=e.target.closest(".bookmark-control");if(!button)return;const id=button.dataset.bookmarkId;try{const store=bookmarkStorage(),index=store.bookmarks.findIndex(x=>String(x.id)===String(id));if(index>=0)store.bookmarks.splice(index,1);else{let found=null;for(const issue of weeklyIssues){const article=(issue.articles||[]).find(a=>bookmarkId(issue,a)===id);if(article){found={issue,article};break;}}if(!found){alert("記事データを特定できませんでした。元の掲載号を開き直してください。");return;}const snapshot=JSON.parse(JSON.stringify(found.article));snapshot.article_id=id;store.bookmarks.push({id,issue:{id:found.issue.id||"",period:found.issue.period||found.issue.id||"週刊号",generated_at:found.issue.generated_at||"",model:found.issue.model||"",editorial_note:found.issue.editorial_note||""},article:snapshot,saved_at:new Date().toISOString()});}localStorage.setItem("libra.bookmarks.v1",JSON.stringify(store));updateBookmarkMenuCount();if(pageMode==="bookmarks")renderBookmarks();else document.querySelectorAll(".bookmark-control").forEach(b=>{if(b.dataset.bookmarkId===id){const saved=index<0;b.setAttribute("aria-pressed",String(saved));b.setAttribute("aria-label",saved?"ブックマークを解除":"ブックマークに保存");b.textContent=saved?"★ 保存済み":"☆ 保存";}});}catch(err){alert("ブックマークを更新できませんでした。保存データは変更されていません。\n"+err.message);}});
 document.addEventListener("click",e=>{if(!e.target.closest(".header-menu")&&!e.target.closest(".header-menu-button")){$("header-menu").hidden=true;$("header-menu-button").setAttribute("aria-expanded","false");}});
 $("mode-updates").addEventListener("click",()=>{mode="updates";render()});
@@ -807,7 +934,35 @@ async function renderLawPage(lawId){
  }catch(e){$('law-detail-loading').textContent='取得エラー';host.innerHTML='<div class="empty error">法令詳細を取得できませんでした：'+esc(e.message)+'</div>';}
 }
 
+ let activeSitePage="home",monitorInitialized=false;
+const sitePageIds={home:"site-home-page",monitor:"monitor-app",about:"site-about-page",guide:"site-guide-page",policy:"site-policy-page",disclaimer:"site-disclaimer-page",contact:"site-contact-page",law:"law-detail-page"};
+function initializeMonitor(){if(monitorInitialized)return;monitorInitialized=true;load();loadWeeklyColumns();}
+function setSitePage(page,updateHistory=true){
+ const allowed=Object.prototype.hasOwnProperty.call(sitePageIds,page)?page:"home";
+ activeSitePage=allowed;
+ Object.entries(sitePageIds).forEach(([key,id])=>{const el=$(id);if(el)el.hidden=key!==allowed;});
+ const menu=$("header-menu");if(menu)menu.hidden=true;
+ const menuButton=$("header-menu-button");if(menuButton)menuButton.setAttribute("aria-expanded","false");
+ if(allowed==="monitor"){
+  $("law-detail-page").hidden=true;
+  document.querySelectorAll(".top-tabs,.panel.notice,.footer").forEach(el=>el.hidden=false);
+  setPageMode(pageMode);
+  initializeMonitor();
+ }
+ if(allowed==="law"){$("law-detail-page").hidden=false;}
+ if(updateHistory){const url=new URL(location.href);url.searchParams.delete("law");if(allowed==="home")url.searchParams.delete("page");else if(allowed==="law")url.searchParams.delete("page");else url.searchParams.set("page",allowed);history.pushState({sitePage:allowed},"",url);}
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;setSitePage(control.dataset.sitePage);});
+const brand=document.querySelector(".header-brand");if(brand){brand.setAttribute("role","button");brand.setAttribute("tabindex","0");brand.setAttribute("aria-label","LIBRAホーム");brand.addEventListener("click",()=>setSitePage("home"));brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSitePage("home");}});}
+window.addEventListener("popstate",()=>{const params=new URLSearchParams(location.search),law=params.get("law"),page=params.get("page");if(law){setSitePage("law",false);if(!monitorInitialized){monitorInitialized=true;load().then(()=>renderLawPage(law));}else renderLawPage(law);}else setSitePage(page||"home",false);});
+
+
 updateBookmarkMenuCount();
-["q","from","to","kind"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{currentPage=1;render()}));$("reload").addEventListener("click",load);const lawParam=new URLSearchParams(location.search).get('law');if(lawParam){load().then(()=>renderLawPage(lawParam));}else{load();}loadWeeklyColumns();
+["q","from","to","kind"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",()=>{currentPage=1;render()}));$("reload").addEventListener("click",load);
+const initialParams=new URLSearchParams(location.search),lawParam=initialParams.get("law"),initialPage=initialParams.get("page")||"home";
+if(lawParam){setSitePage("law",false);monitorInitialized=true;load().then(()=>{loadWeeklyColumns();renderLawPage(lawParam);});}
+else setSitePage(initialPage,false);
+
 </script>
 </body></html>
