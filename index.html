@@ -189,7 +189,7 @@ main{max-width:860px;padding:22px 24px 36px}
 .home-section-heading>span{font-size:.68rem;letter-spacing:.18em;font-weight:800;color:#71839a}
 .home-section-heading h2{font-size:1.16rem;line-height:1.6;color:#17365d;margin:5px 0 15px}
 .home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.home-feature{background:#fff;border:1px solid #dce3eb;border-radius:10px;padding:15px;min-width:0}
+.home-feature{background:#fff;border:1px solid #dce3eb;border-radius:10px;padding:15px;min-width:0;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}.home-feature:hover,.home-feature:focus-visible{border-color:#9aabc0;box-shadow:0 3px 12px #10233d12;outline:none}.home-feature:active{transform:translateY(1px)}
 .home-feature-icon{font-size:1.45rem;color:#54708f}
 .home-feature h3{font-size:.91rem;color:#17365d;margin:8px 0 6px}
 .home-feature p{font-size:.8rem;line-height:1.75;color:#5c6878;margin:0}
@@ -248,14 +248,14 @@ main{max-width:860px;padding:22px 24px 36px}
  <section class="home-section">
   <div class="home-section-heading"><span>MONITORING</span><h2>法令改正を、見つける・理解する・追跡する。</h2></div>
   <div class="home-feature-grid">
-   <article class="home-feature"><span class="home-feature-icon">▤</span><h3>法令改正ニュース</h3><p>重要な改正を選定し、制度の背景、法的効果、自治体実務への影響を解説します。</p></article>
-   <article class="home-feature"><span class="home-feature-icon">▦</span><h3>施行スケジュール</h3><p>法令の施行予定をリストやカレンダーで確認し、施行時期を把握できます。</p></article>
-   <article class="home-feature"><span class="home-feature-icon">⌕</span><h3>法令検索・改正履歴</h3><p>法令名や法令番号から検索し、条文や改正履歴、新旧対照を確認できます。</p></article>
+   <article class="home-feature" role="link" tabindex="0" data-site-page="monitor" data-monitor-mode="news" aria-label="法令改正ニュースを開く"><span class="home-feature-icon">▤</span><h3>法令改正ニュース</h3><p>重要な改正を選定し、制度の背景、法的効果、自治体実務への影響を解説します。</p></article>
+   <article class="home-feature" role="link" tabindex="0" data-site-page="monitor" data-monitor-mode="schedule" aria-label="施行スケジュールを開く"><span class="home-feature-icon">▦</span><h3>施行スケジュール</h3><p>法令の施行予定をリストやカレンダーで確認し、施行時期を把握できます。</p></article>
+   <article class="home-feature" role="link" tabindex="0" data-site-page="monitor" data-monitor-mode="search" aria-label="法令検索・改正履歴を開く"><span class="home-feature-icon">⌕</span><h3>法令検索・改正履歴</h3><p>法令名や法令番号から検索し、条文や改正履歴、新旧対照を確認できます。</p></article>
   </div>
  </section>
  <section class="home-weekly">
   <div><div class="home-kicker">WEEKLY EDITION</div><h2>LIBRA WEEKLY</h2><p>毎週水曜日更新。重要な法令改正を選定し、一次資料を基に解説します。</p></div>
-  <button type="button" class="home-secondary" data-site-page="monitor">最新号を読む <span>→</span></button>
+  <button type="button" class="home-secondary" data-site-page="monitor" data-monitor-mode="news">最新号を読む <span>→</span></button>
  </section>
  <section class="home-bottom">
   <div><div class="home-kicker">ABOUT LIBRA</div><h2>法令情報を、行政実務の視点から。</h2><p>LIBRAの目的、編集方針、情報の取扱いについてご案内します。</p></div>
@@ -980,7 +980,8 @@ function setSitePage(page,updateHistory=true){
  if(updateHistory){const url=new URL(location.href);url.searchParams.delete("law");if(allowed==="home")url.searchParams.delete("page");else if(allowed==="law")url.searchParams.delete("page");else url.searchParams.set("page",allowed);history.pushState({sitePage:allowed},"",url);}
  window.scrollTo(0,0);
 }
-document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;setSitePage(control.dataset.sitePage);});
+document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);});
+document.addEventListener("keydown",e=>{const control=e.target.closest(".home-feature[data-site-page]");if(!control||!(e.key==="Enter"||e.key===" "))return;e.preventDefault();const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);});
 const brand=document.querySelector(".header-brand");if(brand){brand.setAttribute("role","button");brand.setAttribute("tabindex","0");brand.setAttribute("aria-label","LIBRAホーム");brand.addEventListener("click",()=>setSitePage("home"));brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSitePage("home");}});}
 window.addEventListener("popstate",()=>{const params=new URLSearchParams(location.search),law=params.get("law"),page=params.get("page");if(law){setSitePage("law",false);if(!monitorInitialized){monitorInitialized=true;load().then(()=>renderLawPage(law));}else renderLawPage(law);}else setSitePage(page||"home",false);});
 
