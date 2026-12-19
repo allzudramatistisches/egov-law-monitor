@@ -261,17 +261,19 @@ window.selectCalendarDate=function(date){
 };
 function renderSpotlightCalendar(months){
  const weekdays=["日","月","火","水","木","金","土"];
+ const today=new Date();
  const monthHtml=months.map(month=>{
   const rows=spotlightRowsForMonth(month),byDay={};
   rows.forEach(x=>{const p=dateParts(x.enforcement_date);if(p)(byDay[p.day]??=[]).push(x)});
   const first=new Date(month.getFullYear(),month.getMonth(),1).getDay();
   const days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
   let cells="";
-   const today=new Date(),isToday=month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth()&&day===today.getDate();
-   cells+='<div class="calendar-day'+(items.length?' has-items':'')+(isToday?' today':'')+(selectedCalendarDate===date?' selected':'')+'"><button type="button" class="calendar-date-button"'+(isToday?' aria-current="date"':'')+' onclick="selectCalendarDate(\''+date+'\')"><span>'+day+'</span>'+(items.length?'<span class="calendar-count">'+items.length+'件</span>':"")+(isToday?'<span class="calendar-today-label">今日</span>':"")+'</button></div>';
+  for(let i=0;i<first;i++)cells+='<div class="calendar-day outside"></div>';
   for(let day=1;day<=days;day++){
-   const items=byDay[day]||[],date=month.getFullYear()+"-"+String(month.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-   cells+='<div class="calendar-day'+(items.length?' has-items':'')+(selectedCalendarDate===date?' selected':'')+'"><button type="button" class="calendar-date-button" onclick="selectCalendarDate(\''+date+'\')"><span>'+day+'</span>'+(items.length?'<span class="calendar-count">'+items.length+'件</span>':"")+'</button></div>';
+   const items=byDay[day]||[];
+   const date=month.getFullYear()+"-"+String(month.getMonth()+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+   const isToday=month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth()&&day===today.getDate();
+   cells+='<div class="calendar-day'+(items.length?' has-items':'')+(isToday?' today':'')+(selectedCalendarDate===date?' selected':'')+'"><button type="button" class="calendar-date-button"'+(isToday?' aria-current="date"':'')+' onclick="selectCalendarDate(\''+date+'\')"><span>'+day+'</span>'+(items.length?'<span class="calendar-count">'+items.length+'件</span>':"")+(isToday?'<span class="calendar-today-label">今日</span>':"")+'</button></div>';
   }
   const remainder=(first+days)%7;
   if(remainder)for(let i=remainder;i<7;i++)cells+='<div class="calendar-day outside"></div>';
