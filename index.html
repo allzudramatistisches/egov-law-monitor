@@ -1098,7 +1098,7 @@ function setSitePage(page,updateHistory=true){
  if(updateHistory){const url=new URL(location.href);url.searchParams.delete("law");if(allowed==="home")url.searchParams.delete("page");else if(allowed==="law")url.searchParams.delete("page");else url.searchParams.set("page",allowed);history.pushState({sitePage:allowed},"",url);}
  window.scrollTo(0,0);
 }
-document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);});
+document.addEventListener("click",e=>{const control=e.target.closest("[data-site-page]");if(!control)return;const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);if(control.dataset.newsEdition)setNewsEdition(control.dataset.newsEdition);});
 const contactForm=$("libra-contact-form");
 if(contactForm){
  contactForm.addEventListener("submit",async e=>{
@@ -1119,7 +1119,7 @@ if(contactForm){
   finally{submit.disabled=false;}
  });
 }
-document.addEventListener("keydown",e=>{const control=e.target.closest(".home-feature[data-site-page]");if(!control||!(e.key==="Enter"||e.key===" "))return;e.preventDefault();const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);});
+document.addEventListener("keydown",e=>{const control=e.target.closest(".home-feature[data-site-page],.home-news-card[data-site-page]");if(!control||!(e.key==="Enter"||e.key===" "))return;e.preventDefault();const targetMode=control.dataset.monitorMode;if(targetMode)pageMode=targetMode;setSitePage(control.dataset.sitePage);if(control.dataset.newsEdition)setNewsEdition(control.dataset.newsEdition);});
 const brand=document.querySelector(".header-brand");if(brand){brand.setAttribute("role","button");brand.setAttribute("tabindex","0");brand.setAttribute("aria-label","LIBRAホーム");brand.addEventListener("click",()=>setSitePage("home"));brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSitePage("home");}});}
 window.addEventListener("popstate",()=>{const params=new URLSearchParams(location.search),law=params.get("law"),page=params.get("page");if(law){setSitePage("law",false);if(!monitorInitialized){monitorInitialized=true;load().then(()=>renderLawPage(law));}else renderLawPage(law);}else setSitePage(page||"home",false);});
 
