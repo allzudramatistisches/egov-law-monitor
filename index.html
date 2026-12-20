@@ -569,7 +569,8 @@ function renderDailyDashboard(){
  const q=($("daily-q")?.value||"").trim().toLocaleLowerCase();
  const period=$("daily-period")?.value||"30",type=$("daily-type")?.value||"",status=$("daily-status")?.value||"";
  const now=new Date();
- const todayKey=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now).replace(/-/g,"");
+ const jstParts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).reduce((acc,p)=>{if(p.type!=="literal")acc[p.type]=p.value;return acc},{});
+ const todayKey=jstParts.year+jstParts.month+jstParts.day;
  const normalizeDate=value=>String(value||"").replace(/[^0-9]/g,"").slice(0,8);
  const matchesSearchAndType=x=>{const hay=[x.law_name,x.amend_name,x.law_no,x.amend_no].join(" ").toLocaleLowerCase();return (!q||hay.includes(q))&&(!type||x.law_type===type)};
  const lawPriority={"憲法":-1,"法律":0,"政令":1,"府省令":2,"規則":3,"勅令":4,"その他":5};
@@ -583,13 +584,14 @@ function renderDailyDashboard(){
  const updateByLawId=new Map();
  records.forEach(x=>{if(x.law_id){const old=updateByLawId.get(x.law_id);if(!old||String(x.update_date||"")>String(old.update_date||""))updateByLawId.set(x.law_id,x)}});
  const todayEffective=prioritizeAndDeduplicate(catalogRecords
-  .filter(x=>normalizeDate(x.enforcement_date)===todayKey&&matchesSearchAndType(x))
+  .filter(x=>normalizeDate(x.enforcement_date)===todayKey)
   .map(x=>({...updateByLawId.get(x.law_id)||{},...x,
    amend_name:updateByLawId.get(x.law_id)?.amend_name||"",
    amend_no:updateByLawId.get(x.law_id)?.amend_no||"",
    amend_promulgation_date:updateByLawId.get(x.law_id)?.amend_promulgation_date||"",
    law_url:x.law_url||updateByLawId.get(x.law_id)?.law_url||""
-  })));
+  }))
+  .filter(matchesSearchAndType));
  // Today's updates are strictly v1 update records with a future enforcement date.
  const todayUpdatedFuture=prioritizeAndDeduplicate(records.filter(x=>
   normalizeDate(x.update_date)===todayKey&&normalizeDate(x.enforcement_date)>todayKey&&matchesSearchAndType(x)
