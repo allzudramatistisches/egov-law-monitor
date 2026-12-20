@@ -8,11 +8,15 @@ import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BASE = "https://laws.e-gov.go.jp/api/1/updatelawlists/"
 OUT = Path("data/updates.json")
-TODAY = dt.date.today()
-START = TODAY - dt.timedelta(days=29)
+JST = ZoneInfo("Asia/Tokyo")
+NOW_JST = dt.datetime.now(JST)
+TODAY = NOW_JST.date()
+RANGE_DAYS = 30
+START = TODAY - dt.timedelta(days=RANGE_DAYS - 1)
 items = {}
 for offset in range((TODAY - START).days + 1):
     day = START + dt.timedelta(days=offset)
@@ -23,8 +27,10 @@ for offset in range((TODAY - START).days + 1):
             root = ET.fromstring(response.read())
         code = root.findtext("./Result/Code")
         if code != "0":
-            print("API returned nonzero code:", day, code, root.findtext("./Result/Message"))
-            continue
+            raise RuntimeError(
+                f"e-Gov API returned nonzero code for {day}: "
+                f"{code} {root.findtext('./Result/Message')}"
+            )
         for node in root.findall(".//LawNameListInfo"):
             def val(tag):
                 el = node.find(tag)
@@ -64,7 +70,9 @@ for offset in range((TODAY - START).days + 1):
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 payload = {
-    "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    "fetched_at": NOW_JST.isoformat(timespec="seconds"),
+    "timezone": "Asia/Tokyo",
+    "range_days": RANGE_DAYS,
     "source": "e-Gov 法令API Version 1 更新法令一覧取得API",
     "range_start": START.strftime("%Y-%m-%d"),
     "range_end": TODAY.strftime("%Y-%m-%d"),
