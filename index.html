@@ -582,7 +582,7 @@ function renderDailyDashboard(){
  // Effective-today is based on the complete v2 law catalogue, not on whether
  // the law happened to appear in the v1 update list during the current window.
  const updateByLawId=new Map();
- records.forEach(x=>{if(x.law_id){const old=updateByLawId.get(x.law_id);if(!old||String(x.update_date||"")>String(old.update_date||""))updateByLawId.set(x.law_id,x)}});
+ records.forEach(x=>{if(x.law_id&&normalizeDate(x.enforcement_date)===todayKey){const old=updateByLawId.get(x.law_id);if(!old||String(x.update_date||"")>String(old.update_date||""))updateByLawId.set(x.law_id,x)}});
  const todayEffective=prioritizeAndDeduplicate(catalogRecords
   .filter(x=>normalizeDate(x.enforcement_date)===todayKey)
   .map(x=>({...updateByLawId.get(x.law_id)||{},...x,
