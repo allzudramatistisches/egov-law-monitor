@@ -568,7 +568,8 @@ function renderDailyDashboard(){
  const host=$("daily-results");if(!host)return;
  const q=($("daily-q")?.value||"").trim().toLocaleLowerCase();
  const period=$("daily-period")?.value||"30",type=$("daily-type")?.value||"",status=$("daily-status")?.value||"";
- const now=new Date(),todayKey=now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0");
+ const now=new Date();
+ const todayKey=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now).replace(/-/g,"");
  const normalizeDate=value=>String(value||"").replace(/[^0-9]/g,"").slice(0,8);
  const matchesSearchAndType=x=>{const hay=[x.law_name,x.amend_name,x.law_no,x.amend_no].join(" ").toLocaleLowerCase();return (!q||hay.includes(q))&&(!type||x.law_type===type)};
  const lawPriority={"憲法":-1,"法律":0,"政令":1,"府省令":2,"規則":3,"勅令":4,"その他":5};
@@ -577,12 +578,26 @@ function renderDailyDashboard(){
   list.forEach(x=>{const key=String(x.law_id||"")||String(x.law_no||"")+"|"+String(x.law_name||"");const previous=unique.get(key);if(!previous||String(x.update_date||"")>String(previous.update_date||""))unique.set(key,x)});
   return Array.from(unique.values()).sort((a,b)=>(lawPriority[a.law_type]??6)-(lawPriority[b.law_type]??6)||String(a.law_name||"").localeCompare(String(b.law_name||""),"ja"));
  };
- const todayEffective=prioritizeAndDeduplicate(records.filter(x=>normalizeDate(x.enforcement_date)===todayKey&&matchesSearchAndType(x)));
- const todayUpdatedFuture=prioritizeAndDeduplicate(records.filter(x=>normalizeDate(x.update_date)===todayKey&&normalizeDate(x.enforcement_date)>todayKey&&matchesSearchAndType(x)));
+ // Effective-today is based on the complete v2 law catalogue, not on whether
+ // the law happened to appear in the v1 update list during the current window.
+ const updateByLawId=new Map();
+ records.forEach(x=>{if(x.law_id){const old=updateByLawId.get(x.law_id);if(!old||String(x.update_date||"")>String(old.update_date||""))updateByLawId.set(x.law_id,x)}});
+ const todayEffective=prioritizeAndDeduplicate(catalogRecords
+  .filter(x=>normalizeDate(x.enforcement_date)===todayKey&&matchesSearchAndType(x))
+  .map(x=>({...updateByLawId.get(x.law_id)||{},...x,
+   amend_name:updateByLawId.get(x.law_id)?.amend_name||"",
+   amend_no:updateByLawId.get(x.law_id)?.amend_no||"",
+   amend_promulgation_date:updateByLawId.get(x.law_id)?.amend_promulgation_date||"",
+   law_url:x.law_url||updateByLawId.get(x.law_id)?.law_url||""
+  })));
+ // Today's updates are strictly v1 update records with a future enforcement date.
+ const todayUpdatedFuture=prioritizeAndDeduplicate(records.filter(x=>
+  normalizeDate(x.update_date)===todayKey&&normalizeDate(x.enforcement_date)>todayKey&&matchesSearchAndType(x)
+ ));
  const renderTodayItems=(items,label)=>{
   if(!items.length)return '<div class="daily-today-empty">該当する法令はありません。</div>';
   const renderItems=list=>list.map(x=>{
-   const kind=x.law_type||"種別不明",updateKind=x.amend_name?"改正法令に伴う更新":"新規制定・その他の更新";
+   const kind=x.law_type||"種別不明",updateKind=x.amend_name?"改正法令に伴う更新":"施行情報";
    return '<article class="daily-item"><span class="daily-today-label">'+esc(label)+'</span><h3><a href="?law='+encodeURIComponent(x.law_id||"")+'">'+esc(x.law_name||"法令名不明")+'</a></h3><div><span class="daily-tag">'+esc(kind)+'</span><span class="daily-tag">'+esc(updateKind)+'</span></div><div class="daily-meta">'+esc(x.law_no||"法令番号の記録なし")+(x.amend_name?'<br>改正法令：'+esc(x.amend_name)+' '+esc(x.amend_no||""):"")+(x.amend_promulgation_date?'<br>改正法令公布日：'+esc(jpDate(x.amend_promulgation_date)):"")+(x.enforcement_date?'<br>施行日：'+esc(jpDate(x.enforcement_date))+(x.enforcement_comment?"（"+esc(x.enforcement_comment)+"）":""):"")+'</div>'+(x.law_url?'<div class="daily-meta"><a href="'+esc(x.law_url)+'" target="_blank" rel="noopener noreferrer">e-Govで法令本文を確認 ↗</a></div>':"")+'</article>';
   }).join("");
   const visible=items.slice(0,3),remaining=items.slice(3),more=remaining.length?'<details class="daily-today-more"><summary>ほか'+remaining.length+'件を表示</summary>'+renderItems(remaining)+'</details>':"";
@@ -590,13 +605,17 @@ function renderDailyDashboard(){
  };
  const highlights=$("daily-today-highlights");
  if(highlights)highlights.innerHTML='<section class="daily-today-section"><header><h3>本日施行</h3><span>'+todayEffective.length+'件</span></header>'+renderTodayItems(todayEffective,"本日施行")+'</section><section class="daily-today-section"><header><h3>本日更新（未来日施行）</h3><span>'+todayUpdatedFuture.length+'件</span></header>'+renderTodayItems(todayUpdatedFuture,"未来日施行")+'</section>';
- const cutoff=new Date(now);if(period!=="all")cutoff.setDate(cutoff.getDate()-Number(period)+1);
- const cutoffKey=period==="all"?"":cutoff.getFullYear()+String(cutoff.getMonth()+1).padStart(2,"0")+String(cutoff.getDate()).padStart(2,"0");
+ // Calculate the rolling display window in Japan Standard Time as well.
+ const [year,month,day]=[Number(todayKey.slice(0,4)),Number(todayKey.slice(4,6)),Number(todayKey.slice(6,8))];
+ const cutoff=new Date(Date.UTC(year,month-1,day));if(period!=="all")cutoff.setUTCDate(cutoff.getUTCDate()-Number(period)+1);
+ const cutoffKey=period==="all"?"":cutoff.getUTCFullYear()+String(cutoff.getUTCMonth()+1).padStart(2,"0")+String(cutoff.getUTCDate()).padStart(2,"0");
  const filtered=records.filter(x=>{const hay=[x.law_name,x.amend_name,x.law_no,x.amend_no].join(" ").toLocaleLowerCase();return (!q||hay.includes(q))&&(!cutoffKey||String(x.update_date)>=cutoffKey)&&(!type||x.law_type===type)&&(!status||(status==="un"?x.enforcement_flag==="1":x.enforcement_flag==="0"))}).sort((a,b)=>String(b.update_date).localeCompare(String(a.update_date))||String(a.law_name).localeCompare(String(b.law_name),"ja"));
  const dates=new Set(filtered.map(x=>x.update_date)),un=filtered.filter(x=>x.enforcement_flag==="1").length;
  $("daily-summary").innerHTML='<div class="daily-stat"><strong>'+filtered.length.toLocaleString("ja-JP")+'</strong><span>更新履歴の表示対象</span></div><div class="daily-stat"><strong>'+dates.size.toLocaleString("ja-JP")+'</strong><span>更新日数</span></div><div class="daily-stat"><strong>'+un.toLocaleString("ja-JP")+'</strong><span>未施行として記録</span></div>';
  $("daily-result-count").textContent="更新履歴："+filtered.length.toLocaleString("ja-JP")+"件";
- const fetched=window.dailyFetchedAt||"";$("daily-fetched-at").textContent=fetched?"取得："+new Date(fetched).toLocaleString("ja-JP"):"";
+ const fetched=window.dailyFetchedAt||"";
+ const rangeStart=window.dailyRangeStart||"",rangeEnd=window.dailyRangeEnd||"";
+ $("daily-fetched-at").textContent=(fetched?"取得："+new Date(fetched).toLocaleString("ja-JP"):"")+(rangeStart&&rangeEnd?" ／ 更新履歴対象："+rangeStart+"～"+rangeEnd:"");
  if(!filtered.length){host.innerHTML='<div class="empty">条件に一致する更新履歴はありません。</div>';return;}
  const groups=new Map();filtered.forEach(x=>{const k=x.update_date||"日付不明";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
  host.innerHTML=Array.from(groups.entries()).map(([date,items],index)=>{
@@ -964,7 +983,7 @@ async function load(){
   if(!l.ok)throw Error("法令全件データ HTTP "+l.status);
   const ud=await u.json(),ld=await l.json();
   records=ud.items||[];catalogRecords=ld.items||[];
-  window.catalogTotal=ld.total_count;window.catalogFetched=ld.fetched_at;window.dailyFetchedAt=ud.fetched_at;
+  window.catalogTotal=ld.total_count;window.catalogFetched=ld.fetched_at;window.dailyFetchedAt=ud.fetched_at;window.dailyRangeStart=ud.range_start||"";window.dailyRangeEnd=ud.range_end||"";
   renderSpotlight();render();renderDailyDashboard();
  }catch(e){$("status").textContent="データを読み込めませんでした。時間をおいて再読み込みしてください。";$("results").innerHTML='<div class="empty error">'+esc(e.message)+'</div>'}
 }
