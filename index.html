@@ -1037,7 +1037,7 @@ function renderBookmarks(){
   const records=bookmarkStorage().bookmarks.slice().sort((a,b)=>String(b.saved_at||"").localeCompare(String(a.saved_at||"")));
   status.textContent="保存先：このブラウザ内（端末・ブラウザ間の同期はありません）。";
   host.innerHTML=records.length?records.map(record=>{
-   const date=record.saved_at?new Date(record.saved_at).toLocaleString("ja-JP"):"保存日不明";
+   const date=record.saved_at?formatDateTime(record.saved_at):"保存日不明";
    const article=Object.assign({},record.article,{article_id:record.id}),issue=record.issue||{};
    return '<div class="bookmark-saved-item"><div class="bookmark-saved-meta"><span>掲載号：'+esc(formatDateText(issue.period||"不明"))+'</span><span>保存日：'+esc(formatDateText(date))+'</span></div>'+renderWeeklyIssue({period:issue.period||"保存記事",generated_at:issue.generated_at,model:issue.model,editorial_note:issue.editorial_note,articles:[article]})+'</div>';
   }).join(""):'<div class="bookmark-empty">保存した記事はありません。<br>LIBRA WEEKLYの記事にある「☆ 保存」から登録できます。</div>';
@@ -1075,7 +1075,7 @@ async function loadWeeklyColumns(){
   if(!issues.length){host.innerHTML='<div class="empty">週刊コラムはまだありません。</div>';archiveHost.innerHTML="";return}
   host.innerHTML=renderWeeklyIssue(issues[0]);renderWeeklySearch();
   const older=issues.slice(1);
-  archiveHost.innerHTML=older.length?'<details class="weekly-archive"><summary>バックナンバー（'+older.length+'週分）</summary><div class="weekly-archive-list">'+older.map(issue=>'<details class="weekly-archive-issue"><summary>'+esc(issue.period||issue.id||"週刊号")+'</summary>'+renderWeeklyIssue(issue)+'</details>').join("")+'</div></details>':'<div class="weekly-archive-empty">バックナンバーはまだありません。次回以降の週次更新で蓄積されます。</div>';
+  archiveHost.innerHTML=older.length?'<details class="weekly-archive"><summary>バックナンバー（'+older.length+'週分）</summary><div class="weekly-archive-list">'+older.map(issue=>'<details class="weekly-archive-issue"><summary>'+esc(formatDateText(issue.period||issue.id||"週刊号"))+'</summary>'+renderWeeklyIssue(issue)+'</details>').join("")+'</div></details>':'<div class="weekly-archive-empty">バックナンバーはまだありません。次回以降の週次更新で蓄積されます。</div>';
  }catch(e){host.innerHTML='<div class="empty">週刊コラムを読み込めませんでした。</div>';archiveHost.innerHTML=""}
 }
 let newsEdition="daily";
