@@ -4,8 +4,8 @@ e-Gov法令API Version 1の更新法令一覧を日次で取得し、Web画面�
 
 ## データ取得
 - API: https://laws.e-gov.go.jp/api/1/updatelawlists/{yyyyMMdd}
-- 取得範囲: 実行日を含む直近15日分
-- 取得頻度: 毎日（GitHub Actions、UTC 18:17 / 日本時間 03:17）
+- 取得範囲: 日本時間の実行日を含む直近30日分
+- 取得頻度: 毎日（GitHub Actions、UTC 18:17 / 日本時間 03:17）。日付境界はAsia/Tokyoで判定。
 - 取得項目: 法令名、法令種別、法令番号、改正法令名・番号、公布日、施行日、施行状況、e-Gov本文URL等
 
 ## 注意
