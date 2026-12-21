@@ -207,6 +207,15 @@ def main() -> None:
         raise SystemExit("Invalid archive: issues must be a list")
     version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "unknown"
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    valid_ids = {
+        str(issue.get("id"))
+        for issue in issues
+        if isinstance(issue, dict) and re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(issue.get("id") or ""))
+    }
+    for stale in OUTPUT.glob("LIBRA_WEEKLY_*.html"):
+        stale_id = stale.stem.removeprefix("LIBRA_WEEKLY_")
+        if stale_id not in valid_ids:
+            stale.unlink()
     exported = 0
     for issue in issues:
         if not isinstance(issue, dict):
