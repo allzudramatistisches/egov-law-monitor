@@ -1,6 +1,7 @@
 name: Test offline weekly HTML export
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - test/lgwan-html-export-20261221
