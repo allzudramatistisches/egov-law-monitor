@@ -210,7 +210,7 @@ def main() -> None:
     valid_ids = {
         str(issue.get("id"))
         for issue in issues
-        if isinstance(issue, dict) and re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", str(issue.get("id") or ""))
+        if isinstance(issue, dict) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(issue.get("id") or ""))
     }
     for stale in OUTPUT.glob("LIBRA_WEEKLY_*.html"):
         stale_id = stale.stem.removeprefix("LIBRA_WEEKLY_")
