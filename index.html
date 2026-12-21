@@ -458,7 +458,7 @@ main{max-width:860px;padding:22px 24px 36px}
 <script>
 const $=id=>document.getElementById(id);let records=[],catalogRecords=[],mode="updates",pageMode="news",currentPage=1;const PAGE_SIZE=50;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fmt(s){s=String(s??"");if(s.length!==8)return s||"不明";return s.slice(0,4)+"/"+s.slice(4,6)+"/"+s.slice(6,8)}
+function fmt(s){return formatDateText(s)||"不明"}
 function monthKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function monthLabel(d){return d.getFullYear()+"年"+(d.getMonth()+1)+"月"}
 let spotlightView="list";
@@ -616,8 +616,8 @@ function renderDailyDashboard(){
  $("daily-summary").innerHTML='<div class="daily-stat"><strong>'+filtered.length.toLocaleString("ja-JP")+'</strong><span>更新履歴の表示対象</span></div><div class="daily-stat"><strong>'+dates.size.toLocaleString("ja-JP")+'</strong><span>更新日数</span></div><div class="daily-stat"><strong>'+un.toLocaleString("ja-JP")+'</strong><span>未施行として記録</span></div>';
  $("daily-result-count").textContent="更新履歴："+filtered.length.toLocaleString("ja-JP")+"件";
  const fetched=window.dailyFetchedAt||"";
- const rangeStart=window.dailyRangeStart||"",rangeEnd=window.dailyRangeEnd||"";
- $("daily-fetched-at").textContent=(fetched?"取得："+new Date(fetched).toLocaleString("ja-JP"):"")+(rangeStart&&rangeEnd?" ／ 更新履歴対象："+rangeStart+"～"+rangeEnd:"");
+ const rangeStart=formatDateText(window.dailyRangeStart||""),rangeEnd=formatDateText(window.dailyRangeEnd||"");
+ $("daily-fetched-at").textContent=(fetched?"取得："+formatDateTime(fetched):"")+(rangeStart&&rangeEnd?" ／ 更新履歴対象："+rangeStart+"～"+rangeEnd:"");
  if(!filtered.length){host.innerHTML='<div class="empty">条件に一致する更新履歴はありません。</div>';return;}
  const groups=new Map();filtered.forEach(x=>{const k=x.update_date||"日付不明";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
  host.innerHTML=Array.from(groups.entries()).map(([date,items],index)=>{
@@ -666,13 +666,19 @@ async function api(path){
  if(!r.ok)throw Error("e-Gov API HTTP "+r.status);
  return await r.json();
 }
-function jpDate(v){
- if(!v)return "APIに記録なし";
- const m=String(v).match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
- if(m)return m[1]+"年"+Number(m[2])+"月"+Number(m[3])+"日";
- const n=String(v).match(/^(\\d{4})(\\d{2})(\\d{2})$/);
- return n?n[1]+"年"+Number(n[2])+"月"+Number(n[3])+"日":String(v);
+function formatDateText(value){
+ const text=String(value??"");
+ if(!text)return "";
+ return text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,"$1/$2/$3").replace(/\b(\d{4})(\d{2})(\d{2})\b/g,"$1/$2/$3");
 }
+function formatDateTime(value){
+ if(!value)return "記録なし";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return formatDateText(value);
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date).reduce((out,p)=>{if(p.type!=="literal")out[p.type]=p.value;return out},{});
+ return parts.year+"/"+parts.month+"/"+parts.day+" "+parts.hour+":"+parts.minute;
+}
+function jpDate(v){return v?formatDateText(v):"APIに記録なし";}
 function statusLabel(v){
  return ({CurrentEnforced:"現在施行中",UnEnforced:"未施行",PreviousEnforced:"過去に施行",Repeal:"廃止",Expire:"失効",LossOfEffectiveness:"効力喪失"})[v]||v||"APIに記録なし";
 }
@@ -1031,16 +1037,16 @@ function renderBookmarks(){
   const records=bookmarkStorage().bookmarks.slice().sort((a,b)=>String(b.saved_at||"").localeCompare(String(a.saved_at||"")));
   status.textContent="保存先：このブラウザ内（端末・ブラウザ間の同期はありません）。";
   host.innerHTML=records.length?records.map(record=>{
-   const date=record.saved_at?new Date(record.saved_at).toLocaleString("ja-JP"):"保存日不明";
+   const date=record.saved_at?formatDateTime(record.saved_at):"保存日不明";
    const article=Object.assign({},record.article,{article_id:record.id}),issue=record.issue||{};
-   return '<div class="bookmark-saved-item"><div class="bookmark-saved-meta"><span>掲載号：'+esc(issue.period||"不明")+'</span><span>保存日：'+esc(date)+'</span></div>'+renderWeeklyIssue({period:issue.period||"保存記事",generated_at:issue.generated_at,model:issue.model,editorial_note:issue.editorial_note,articles:[article]})+'</div>';
+   return '<div class="bookmark-saved-item"><div class="bookmark-saved-meta"><span>掲載号：'+esc(formatDateText(issue.period||"不明"))+'</span><span>保存日：'+esc(formatDateText(date))+'</span></div>'+renderWeeklyIssue({period:issue.period||"保存記事",generated_at:issue.generated_at,model:issue.model,editorial_note:issue.editorial_note,articles:[article]})+'</div>';
   }).join(""):'<div class="bookmark-empty">保存した記事はありません。<br>LIBRA WEEKLYの記事にある「☆ 保存」から登録できます。</div>';
  }catch(e){status.innerHTML='<div class="bookmark-storage-warning">ブックマークデータを読み込めませんでした。データを保護するため、保存・解除は停止しています。詳細：'+esc(e.message)+'</div>';host.innerHTML="";}
 
 updateBookmarkMenuCount();
 }
 function renderWeeklyIssue(issue){
- return '<section class="weekly-issue"><h3>'+esc(issue.period||issue.id||"週刊号")+'</h3><details class="editorial-notes"><summary>編集・調査ノート｜生成情報・選定理由・留保事項</summary><div class="notice"><div>生成日時：'+esc(issue.generated_at||"記録なし")+' ／ 使用モデル：'+esc(issue.model||"記録なし")+'</div><div style="margin-top:8px">'+esc(issue.editorial_note||"選定理由・調査上の留保事項は記録されていません。")+'</div></div></details>'+
+ return '<section class="weekly-issue"><h3>'+esc(formatDateText(issue.period||issue.id||"週刊号"))+'</h3><details class="editorial-notes"><summary>編集・調査ノート｜生成情報・選定理由・留保事項</summary><div class="notice"><div>生成日時：'+esc(formatDateTime(issue.generated_at||"記録なし"))+' ／ 使用モデル：'+esc(issue.model||"記録なし")+'</div><div style="margin-top:8px">'+esc(issue.editorial_note||"選定理由・調査上の留保事項は記録されていません。")+'</div></div></details>'+
  (issue.articles||[]).map(article=>{
   const tags=articleTags(article).map(t=>'<span class="weekly-chip">'+esc(t)+'</span>').join("");
   const type=article.story_type==="COLUMN"?"COLUMN":"NEWS";
@@ -1054,7 +1060,7 @@ function renderWeeklyIssue(issue){
   const amendmentLink=verifiedEgovUrl?'<a href="'+esc(verifiedEgovUrl)+'" target="_blank" rel="noopener noreferrer">'+amendmentName+'</a>':amendmentName;
   if(typeof article.lead==="string"||typeof article.body==="string"){
    const paragraphs=String(article.body||"").split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+richText(p)+'</p>').join("");
-   return '<article class="weekly-article weekly-news-article"><div class="chips">'+typeChip+'<span class="weekly-chip">重要度：'+esc(article.importance||"")+'</span>'+tags+'<span class="weekly-chip ai">AI自動生成</span>'+bookmark+'</div><h4>'+esc(article.title||article.law_name||"法令改正")+'</h4><div class="weekly-meta">'+esc(article.law_name||"")+(amendmentName?' ／ 改正法令：'+amendmentLink:'')+'<br>公布日：'+esc(article.promulgation_date||"確認できない")+' ／ 施行日：'+esc(article.enforcement_date||"確認できない")+'</div><p class="weekly-lead">'+richText(article.lead||"")+'</p>'+paragraphs+(article.ending?'<p class="weekly-ending">'+richText(article.ending)+'</p>':'')+'<div class="weekly-sources"><div class="weekly-sources-title">出典・参考資料</div>'+(sources||'<div class="meta">参照資料のリンクはありません。</div>')+'</div><p class="api-note">'+disclaimer+'</p></article>';
+   return '<article class="weekly-article weekly-news-article"><div class="chips">'+typeChip+'<span class="weekly-chip">重要度：'+esc(article.importance||"")+'</span>'+tags+'<span class="weekly-chip ai">AI自動生成</span>'+bookmark+'</div><h4>'+esc(article.title||article.law_name||"法令改正")+'</h4><div class="weekly-meta">'+esc(article.law_name||"")+(amendmentName?' ／ 改正法令：'+amendmentLink:'')+'<br>公布日：'+esc(jpDate(article.promulgation_date)||"確認できない")+' ／ 施行日：'+esc(jpDate(article.enforcement_date)||"確認できない")+'</div><p class="weekly-lead">'+richText(article.lead||"")+'</p>'+paragraphs+(article.ending?'<p class="weekly-ending">'+richText(article.ending)+'</p>':'')+'<div class="weekly-sources"><div class="weekly-sources-title">出典・参考資料</div>'+(sources||'<div class="meta">参照資料のリンクはありません。</div>')+'</div><p class="api-note">'+disclaimer+'</p></article>';
   }
   return '<article class="weekly-article"><div class="chips"><span class="weekly-chip">重要度：'+esc(article.importance||"")+'</span>'+tags+'<span class="weekly-chip ai">AI自動生成</span>'+bookmark+'</div><h4>'+esc(article.title||article.law_name||"法令改正")+'</h4><div class="weekly-meta">'+esc(article.law_name||"")+' ／ 改正法令：'+amendmentLink+'</div><span class="weekly-label">改正概要</span><p>'+richText(article.overview||"")+'</p><details><summary>解説を読む</summary><span class="weekly-label">改正の趣旨・背景</span><p>'+richText(article.background||"")+'</p><span class="weekly-label">法的効果</span><p>'+richText(article.legal_effect||"")+'</p><span class="weekly-label">自治体実務への影響</span><p>'+richText(article.local_government_impact||"")+'</p><span class="weekly-label">確認事項</span><ul>'+(article.checks||[]).map(x=>'<li>'+richText(x)+'</li>').join("")+'</ul><span class="weekly-label">事実関係</span><p>'+richText(article.fact_status||"")+'</p><span class="weekly-label">分析上の留意点</span><p>'+richText(article.analysis_caveat||"")+'</p><div class="weekly-date">公布日：'+esc(article.promulgation_date||"確認できない")+' ／ 施行日：'+esc(article.enforcement_date||"確認できない")+'</div><div class="weekly-sources"><div class="weekly-sources-title">参考資料・典拠</div>'+sources+'</div><p class="api-note">'+disclaimer+'</p></details></article>';
  }).join("")+'</section>';
@@ -1069,7 +1075,7 @@ async function loadWeeklyColumns(){
   if(!issues.length){host.innerHTML='<div class="empty">週刊コラムはまだありません。</div>';archiveHost.innerHTML="";return}
   host.innerHTML=renderWeeklyIssue(issues[0]);renderWeeklySearch();
   const older=issues.slice(1);
-  archiveHost.innerHTML=older.length?'<details class="weekly-archive"><summary>バックナンバー（'+older.length+'週分）</summary><div class="weekly-archive-list">'+older.map(issue=>'<details class="weekly-archive-issue"><summary>'+esc(issue.period||issue.id||"週刊号")+'</summary>'+renderWeeklyIssue(issue)+'</details>').join("")+'</div></details>':'<div class="weekly-archive-empty">バックナンバーはまだありません。次回以降の週次更新で蓄積されます。</div>';
+  archiveHost.innerHTML=older.length?'<details class="weekly-archive"><summary>バックナンバー（'+older.length+'週分）</summary><div class="weekly-archive-list">'+older.map(issue=>'<details class="weekly-archive-issue"><summary>'+esc(formatDateText(issue.period||issue.id||"週刊号"))+'</summary>'+renderWeeklyIssue(issue)+'</details>').join("")+'</div></details>':'<div class="weekly-archive-empty">バックナンバーはまだありません。次回以降の週次更新で蓄積されます。</div>';
  }catch(e){host.innerHTML='<div class="empty">週刊コラムを読み込めませんでした。</div>';archiveHost.innerHTML=""}
 }
 let newsEdition="daily";
@@ -1173,7 +1179,7 @@ window.addEventListener("popstate",()=>{const params=new URLSearchParams(locatio
 
 updateBookmarkMenuCount();
 async function loadHomeUpdates(){
- const dateText=v=>{if(!v)return "日付不明";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"});};
+ const dateText=v=>v?formatDateText(v):"日付不明";
  const entry=(date,title,summary="")=>'<div class="home-update-entry"><div class="home-update-date">'+esc(dateText(date))+'</div><div class="home-update-title">'+esc(title)+'</div>'+(summary?'<p class="home-update-summary">'+esc(summary)+'</p>':"")+'</div>';
  const daily=$("home-daily-update"),weekly=$("home-weekly-update"),system=$("home-system-updates");
  try{const r=await fetch("./data/updates.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await r.json(),items=Array.isArray(d.items)?d.items:[];if(items.length){const day=String(items[0].update_date||""),n=items.filter(x=>String(x.update_date||"")===day).length;daily.innerHTML=entry(day,n+"件の法令更新","データ取得："+(d.fetched_at?dateText(d.fetched_at):"取得日時の記録なし"))+(items.length>n?'<p class="home-update-summary">直近30日間の更新 '+items.length+'件を収録</p>':"");}else daily.innerHTML='<p class="home-update-empty">現在、表示できる更新記録はありません。</p>';}catch(e){daily.innerHTML='<p class="home-update-empty">日次更新情報を読み込めませんでした。</p>';}
