@@ -7,6 +7,11 @@ on:
         required: false
         type: boolean
         default: false
+      export_html_only:
+        description: 'Export offline HTML from the existing weekly archive (no AI generation)'
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "17 18 * * *" # Daily data refresh: 03:17 JST
     - cron: "0 0 * * 3" # Weekly column: Wednesday 09:00 JST
@@ -47,10 +52,10 @@ jobs:
           FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_article_pipeline.py
       - name: Export offline weekly HTML
-        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && (inputs.generate_weekly || inputs.export_html_only))
         run: python scripts/export_weekly_html.py
       - name: Save generated weekly archive and offline HTML
-        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && (inputs.generate_weekly || inputs.export_html_only))
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
