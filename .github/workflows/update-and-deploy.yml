@@ -46,18 +46,17 @@ jobs:
           GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           FORCE_WEEKLY: ${{ inputs.generate_weekly }}
         run: python scripts/weekly_article_pipeline.py
-      - name: Save generated weekly column archive
-        if: (github.event_name == 'schedule') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+      - name: Export offline weekly HTML
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
+        run: python scripts/export_weekly_html.py
+      - name: Save generated weekly archive and offline HTML
+        if: (github.event_name == 'schedule' && github.event.schedule == '0 0 * * 3') || (github.event_name == 'workflow_dispatch' && inputs.generate_weekly)
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$GITHUB_EVENT_SCHEDULE" != "0 0 * * 3" ]; then
-            echo 'Not the Wednesday 09:00 JST weekly run; no weekly archive to save.'
-            exit 0
-          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/columns/
+          git add data/columns/ exports/weekly/
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish weekly AI law reform column'
+            git commit -m 'Publish weekly column and offline HTML edition'
             git push
           fi
       - name: Configure GitHub Pages
