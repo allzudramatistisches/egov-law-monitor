@@ -52,7 +52,19 @@ research_schema={"type":"object","additionalProperties":False,"properties":{
 "required":["story_type","importance","tags","headline_angle","law_name","amendment_name","amendment_url","promulgation_date","enforcement_date","facts","background","legal_effect","public_or_local_impact","unknowns","sources"]}}},
 "required":["period","editorial_note","selected_stories"]}
 draft_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article}},"required":["articles"]}
-review_schema={"type":"object","additionalProperties":False,"properties":{"articles":{"type":"array","maxItems":3,"items":article},"review_summary":{"type":"string"}},"required":["articles","review_summary"]}
+audit_schema={"type":"object","additionalProperties":False,"properties":{
+"findings":{"type":"array","items":{"type":"object","additionalProperties":False,"properties":{
+"article_index":{"type":"integer"},"severity":{"type":"string","enum":["critical","major","recommended"]},
+"location":{"type":"string"},"original_text":{"type":"string"},"issue_type":{"type":"string"},
+"finding":{"type":"string"},"verification":{"type":"string"},"source_url":{"type":"string"},
+"proposed_revision":{"type":"string"},"uncertainty":{"type":"string"}},
+"required":["article_index","severity","location","original_text","issue_type","finding","verification","source_url","proposed_revision","uncertainty"]}},
+"audit_summary":{"type":"string"}},
+"required":["findings","audit_summary"]}
+revision_schema={"type":"object","additionalProperties":False,"properties":{
+"articles":{"type":"array","maxItems":3,"items":article},
+"revision_summary":{"type":"string"},"unresolved_critical":{"type":"array","items":{"type":"string"}}},
+"required":["articles","revision_summary","unresolved_critical"]}
 
 def ask(name,instructions,input_data,schema,search=True):
     p={"model":MODEL,"instructions":instructions,"input":input_data,"reasoning":{"effort":"high"},
@@ -112,10 +124,22 @@ draft_prompt="""あなたは日本の法令・政治・行政を扱う新聞記�
 出力は指定されたJSON Schemaに厳密に従い、見出し・リード・本文・結びを備える。資料にないURLを創作しない。日本語で執筆する。"""
 draft=ask("newspaper_draft",draft_prompt,json.dumps(research,ensure_ascii=False),draft_schema,False)
 
-review_prompt="""あなたは独立した法令ファクトチェッカー兼編集者。調査資料と記事を突き合わせ、法令名・番号・公布日・施行日・条項・経過措置・改正前後・改正理由・自治体への影響・出典URLをWeb検索も用いて再確認する。誤りは修正し、根拠のない記述は削除するか未確認と明記。参照して確認できたURLだけを残す。複数の施行日を一つにまとめない。
-法的効果の説明が否定形に偏っていないかを確認する。制度が認める権限・可能となる行為・生じる義務や効果を、肯定形で先に説明できる場合は、その内容が読者に直接伝わる表現に改める。「～ではない」「～を義務づけるものではない」等の否定表現が、具体的な誤解を防ぐために必要かを点検し、不要なものは肯定形に置き換える。一方、適用除外・禁止・義務や権限の限界など、法的正確性に必要な否定表現は維持する。肯定形への修正によって要件・例外・裁量・費用負担等の限定を落とさない。
-文体は新聞記事の読みやすさを維持し、行政文書調にしない。verification_noteに確認範囲と残る不確実性を簡潔に記載。"""
-checked=ask("independent_fact_review",review_prompt,json.dumps({"research":research,"draft":draft},ensure_ascii=False),review_schema)
+audit_prompt="""あなたは独立した日本法ファクトチェッカーであり、記事の監査だけを担当する。調査資料と初稿を突き合わせ、法令名・番号・公布日・施行日・条項・経過措置・改正前後・改正理由・自治体への影響・出典URLをWeb検索で再確認する。官報、e-Gov法令検索、国会、所管府省等の一次資料を優先する。
+重要：記事本文を修正・書き換えない。記事の完成稿も出力しない。問題点と修正案を、指定されたfindingsに構造化して記録する。問題がない場合はfindingsを空配列にする。
+各指摘には、対象記事の0始まりのarticle_index、severity、location、original_text、issue_type、finding、verification、source_url、proposed_revision、uncertaintyを記載する。source_urlは実際に確認したURLのみ。根拠を確認できない場合はその旨を明示し、推測で埋めない。重大な法的誤り、法令・条項・日付の誤り、法的効果の誤認はcriticalとする。読者の理解や説明の不足はmajor又はrecommendedとする。
+肯定形の説明を優先しつつ、適用除外・禁止・義務や権限の限界など法的正確性に必要な否定表現は維持すべきものとして扱う。段階施行、附則、経過措置、複数法令の改正を特に確認する。audit_summaryには監査の範囲と全体評価を簡潔に記載する。日本語で。"""
+audit=ask("independent_legal_audit",audit_prompt,json.dumps({"research":research,"draft":draft},ensure_ascii=False),audit_schema)
+revision_prompt="""あなたは日本の法令・政治・行政を扱う新聞編集者兼法令実務の専門家である。調査資料、初稿、独立監査報告を読み、記事を最終稿に改訂する。
+監査報告の各指摘を個別に検討する。根拠と整合する指摘は修正し、根拠が不十分な指摘は機械的に採用しない。修正できないcriticalな指摘が残る場合は、unresolved_criticalに具体的な内容を記載する。重大な誤りを解消できたと確認できない場合、記事を公開可能と扱わない。監査報告にない事実やURLを新たに作らない。改訂は調査資料と監査で確認された根拠の範囲内で行う。
+法令名・番号・公布日・施行日・条項・附則・経過措置・改正前後・法的効果を正確にする。複数の施行日を混同しない。法的効果は原則として肯定形で先に説明するが、適用除外・禁止・義務や権限の限界など必要な否定表現は維持する。
+新聞記事として自然で読みやすい文章を維持し、行政文書調や箇条書きの連続を避ける。記事の基本構成、制度説明、自治体実務への接続、事実と分析の区別は初稿の編集方針を引き継ぐ。本文は概ね700～1,200字を目安とし、水増ししない。
+verification_noteには、監査報告を踏まえて確認・修正した点と、なお残る不確実性を簡潔に記載する。sourcesには確認済みURLだけを残す。出力は指定JSON Schemaに厳密に従う。日本語で。"""
+revised=ask("final_article_revision",revision_prompt,json.dumps({"research":research,"draft":draft,"audit":audit},ensure_ascii=False),revision_schema,False)
+if revised.get("unresolved_critical"):
+    print("Critical audit findings remain unresolved; archive unchanged.")
+    print(json.dumps({"audit_summary":audit.get("audit_summary",""),"unresolved_critical":revised["unresolved_critical"]},ensure_ascii=False,indent=2))
+    raise SystemExit(0)
+checked={"articles":revised.get("articles",[]),"review_summary":revised.get("revision_summary","")} 
 articles=[]
 for a in checked.get("articles",[]):
     a["sources"]=[s for s in a.get("sources",[]) if isinstance(s.get("url"),str) and s["url"].startswith("https://")]
@@ -144,7 +168,7 @@ if len(articles)<3 and pool_path.exists():
 if not articles: raise RuntimeError("No publishable news or verified stock columns.")
 issue={"id":today.isoformat(),"period":research.get("period") or (start7.isoformat()+"～"+today.isoformat()),
 "generated_at":dt.datetime.now(JST).isoformat(timespec="seconds"),"editorial_note":research.get("editorial_note","")+" ／ "+checked.get("review_summary",""),
-"articles":articles,"source_candidates":len(candidates),"model":MODEL,"pipeline":"research-draft-review-v2"}
+"articles":articles,"source_candidates":len(candidates),"model":MODEL,"pipeline":"research-draft-audit-revision-v3"}
 archive=[x for x in archive if x.get("id")!=issue["id"]]; archive.insert(0,issue)
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_text(json.dumps({"updated_at":issue["generated_at"],"issues":archive[:52]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
