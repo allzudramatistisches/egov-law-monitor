@@ -7,6 +7,9 @@ The version remains `1.0.0` throughout the initial development period. Changes a
 ## Unreleased
 
 ### Changed
+- Removed the separate “本日更新（未来日施行）” section from LIBRA DAILY because the same laws are already listed under their respective effective-date accordions. The “本日施行” section remains.
+
+### Changed
 - Clarified the disclaimer wording on user responsibility and operator liability.
 
 ### Added
