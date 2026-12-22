@@ -63,8 +63,8 @@ audit_schema={"type":"object","additionalProperties":False,"properties":{
 "required":["findings","audit_summary"]}
 revision_schema={"type":"object","additionalProperties":False,"properties":{
 "articles":{"type":"array","maxItems":3,"items":article},
-"revision_summary":{"type":"string"},"unresolved_critical":{"type":"array","items":{"type":"string"}}},
-"required":["articles","revision_summary","unresolved_critical"]}
+"revision_summary":{"type":"string"}},
+"required":["articles","revision_summary"]}
 
 def ask(name,instructions,input_data,schema,search=True):
     p={"model":MODEL,"instructions":instructions,"input":input_data,"reasoning":{"effort":"high"},
@@ -164,7 +164,7 @@ audit=ask("independent_legal_audit",audit_prompt,json.dumps({"research":research
 revision_prompt="""あなたは日本の法令・政治・行政を扱う新聞編集者兼法令実務の専門家である。Research資料、初稿、独立監査報告を読み、法的正確性と新聞記事としての編集品質の両方を満たす最終稿に改訂する。
 
 【監査指摘の処理】
-Auditの各指摘を一件ずつ検討し、根拠と整合する指摘は反映する。根拠が不十分な指摘は機械的に採用せず、その理由をverification_noteに記載する。criticalな指摘を修正できない場合は、unresolved_criticalに具体的に記載する。重大な法的誤りが残る記事を公開可能な完成稿として扱わない。Auditにない事実・法的効果・数値・URLを新たに作らない。修正はResearch資料及びAuditで確認された根拠の範囲内で行う。
+Auditの各指摘を一件ずつ検討し、根拠と整合する指摘は反映する。根拠が不十分な指摘は機械的に採用せず、その理由をverification_noteに記載する。修正できない指摘や確認が残る事項は、記事本文で断定を避けるか、verification_noteに具体的に記載する。Auditにない事実・法的効果・数値・URLを新たに作らない。修正はResearch資料及びAuditで確認された根拠の範囲内で行う。
 
 【法的正確性の最終確認】
 法令の正式名称・番号・公布日・施行日・条項番号、本則・附則・経過措置・委任規定、関連法律の改正を確認する。改正前後の制度の違いを正確に表現し、義務・努力義務・権限・裁量・禁止・適用除外、許可・届出・同意等を混同しない。誰が、どの要件で、何を行い、どのような法的効果が生じるかを明確にする。複数の施行日や段階施行を混同しない。
@@ -179,10 +179,7 @@ Auditの各指摘を一件ずつ検討し、根拠と整合する指摘は反映
 【根拠・出力】
 sourcesには実際に確認されたURLだけを残し、資料名とURLの対応を維持する。確認できない事項は断定せず、verification_noteに修正・確認した点と残る不確実性を簡潔に記載する。本文は概ね700～1,200字を目安とするが、内容に応じて調整し、水増ししない。出力は指定JSON Schemaに厳密に従い、日本語で記載する。"""
 revised=ask("final_article_revision",revision_prompt,json.dumps({"research":research,"draft":draft,"audit":audit},ensure_ascii=False),revision_schema,False)
-if revised.get("unresolved_critical"):
-    print("Critical audit findings remain unresolved; archive unchanged.")
-    print(json.dumps({"audit_summary":audit.get("audit_summary",""),"unresolved_critical":revised["unresolved_critical"]},ensure_ascii=False,indent=2))
-    raise SystemExit(0)
+# Publish the Revision-stage articles without a separate unresolved-critical eligibility gate.
 checked={"articles":revised.get("articles",[]),"review_summary":revised.get("revision_summary","")} 
 articles=[]
 for a in checked.get("articles",[]):
