@@ -592,10 +592,6 @@ function renderDailyDashboard(){
    law_url:x.law_url||updateByLawId.get(x.law_id)?.law_url||""
   }))
   .filter(matchesSearchAndType));
- // Today's updates are strictly v1 update records with a future enforcement date.
- const todayUpdatedFuture=prioritizeAndDeduplicate(records.filter(x=>
-  normalizeDate(x.update_date)===todayKey&&normalizeDate(x.enforcement_date)>todayKey&&matchesSearchAndType(x)
- ));
  const renderTodayItems=(items,label)=>{
   if(!items.length)return '<div class="daily-today-empty">該当する法令はありません。</div>';
   const renderItems=list=>list.map(x=>{
@@ -606,7 +602,7 @@ function renderDailyDashboard(){
   return '<div class="daily-today-items">'+renderItems(visible)+more+'</div>';
  };
  const highlights=$("daily-today-highlights");
- if(highlights)highlights.innerHTML='<section class="daily-today-section"><header><h3>本日施行</h3><span>'+todayEffective.length+'件</span></header>'+renderTodayItems(todayEffective,"本日施行")+'</section><section class="daily-today-section"><header><h3>本日更新（未来日施行）</h3><span>'+todayUpdatedFuture.length+'件</span></header>'+renderTodayItems(todayUpdatedFuture,"未来日施行")+'</section>';
+ if(highlights)highlights.innerHTML='<section class="daily-today-section"><header><h3>本日施行</h3><span>'+todayEffective.length+'件</span></header>'+renderTodayItems(todayEffective,"本日施行")+'</section>';
  // Calculate the rolling display window in Japan Standard Time as well.
  const [year,month,day]=[Number(todayKey.slice(0,4)),Number(todayKey.slice(4,6)),Number(todayKey.slice(6,8))];
  const cutoff=new Date(Date.UTC(year,month-1,day));if(period!=="all")cutoff.setUTCDate(cutoff.getUTCDate()-Number(period)+1);
