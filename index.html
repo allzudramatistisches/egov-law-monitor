@@ -311,15 +311,13 @@ main{max-width:860px;padding:22px 24px 36px}
    <span class="home-news-link">最新号を読む　→</span>
   </article>
  </section>
- <section class="release-section" aria-labelledby="release-title">
-  <div class="home-section-heading"><span>LIBRA RELEASE</span><h2 id="release-title">正式リリースのお知らせ</h2></div>
-  <article class="release-card">
-   <div class="release-heading"><span class="release-badge">STABLE RELEASE</span><h2>LIBRA ver.1.0.0</h2></div>
-   <p>LIBRA 法令改正モニターは、初期構築段階を終了し、正式版 ver.1.0.0 として公開しました。</p>
-   <p>LIBRA DAILY、LIBRA WEEKLYをはじめ、法令検索・改正履歴・新旧対照・施行スケジュール等の機能を提供します。</p>
-   <p>今後の機能追加・改善・修正は、バージョン番号とともに更新履歴としてお知らせします。</p>
-   <div class="release-date">リリース日：2026年12月23日</div>
-  </article>
+ <section class="home-updates-section" aria-labelledby="home-updates-title">
+  <div class="home-section-heading"><span>LIBRA UPDATE</span><h2 id="home-updates-title">更新情報</h2><p>日次の法令更新と週刊記事の最新情報、システムからのお知らせを掲載します。</p></div>
+  <div class="home-updates-grid">
+   <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind daily">DAILY</span><h3>日次更新</h3></div><div id="home-daily-update" class="home-update-content">更新情報を確認しています…</div><button type="button" class="home-update-more" data-home-update-action="daily">DAILYを開く →</button></article>
+   <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind weekly">WEEKLY</span><h3>週刊記事</h3></div><div id="home-weekly-update" class="home-update-content">記事情報を確認しています…</div><button type="button" class="home-update-more" data-home-update-action="weekly">WEEKLYを読む →</button></article>
+   <article class="home-update-panel"><div class="home-update-panel-head"><span class="home-update-kind system">RELEASE</span><h3>正式リリース</h3></div><div class="home-update-content"><div class="home-update-date">2026年12月23日</div><div class="home-update-title">LIBRA ver.1.0.0 を正式リリース</div><p class="home-update-summary">初期構築段階を終了し、LIBRA DAILY・WEEKLY、法令検索、改正履歴、新旧対照、施行スケジュール等を備えた正式版を公開しました。</p></div></article>
+  </div>
  </section>
 
 </section>
@@ -1182,6 +1180,25 @@ const initialParams=new URLSearchParams(location.search),lawParam=initialParams.
 if(lawParam){setSitePage("law",false);monitorInitialized=true;load().then(()=>{loadWeeklyColumns();renderLawPage(lawParam);});}
 else setSitePage(initialPage,false);
 
+
+async function loadHomeUpdates(){
+ const dateText=v=>v?formatDateText(v):"日付不明";
+ const entry=(date,title,summary="")=>'<div class="home-update-entry"><div class="home-update-date">'+esc(dateText(date))+'</div><div class="home-update-title">'+esc(title)+'</div>'+(summary?'<p class="home-update-summary">'+esc(summary)+'</p>':"")+'</div>';
+ const daily=$("home-daily-update"),weekly=$("home-weekly-update");
+ try{
+  const r=await fetch("./data/updates.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
+  const d=await r.json(),items=Array.isArray(d.items)?d.items:[];
+  if(items.length){const day=String(items[0].update_date||""),n=items.filter(x=>String(x.update_date||"")===day).length;daily.innerHTML=entry(day,n+"件の法令更新","データ取得："+(d.fetched_at?dateText(d.fetched_at):"取得日時の記録なし"))+(items.length>n?'<p class="home-update-summary">直近30日間の更新 '+items.length+'件を収録</p>':"");}
+  else daily.innerHTML='<p class="home-update-empty">現在、表示できる更新記録はありません。</p>';
+ }catch(e){daily.innerHTML='<p class="home-update-empty">日次更新情報を読み込めませんでした。</p>';}
+ try{
+  const r=await fetch("./data/columns/index.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
+  const d=await r.json(),issues=Array.isArray(d.issues)?d.issues:[],x=issues[0],articles=x&&Array.isArray(x.articles)?x.articles:[];
+  weekly.innerHTML=x&&articles.length?entry(x.generated_at||d.updated_at,x.period||"最新号",articles.slice(0,2).map(a=>a.title||a.law_name||"法令改正").join(" ／ ")):'<p class="home-update-empty">週刊記事はまだ公開されていません。</p>';
+ }catch(e){weekly.innerHTML='<p class="home-update-empty">週刊記事情報を読み込めませんでした。</p>';}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-home-update-action]");if(!b)return;const k=b.dataset.homeUpdateAction;if(k==="daily"||k==="weekly"){setSitePage("monitor");setPageMode("news");setNewsEdition(k);}});
+loadHomeUpdates();
 
 (async function loadLibraVersion(){
  const fallback="1.0.0";let version=fallback;
