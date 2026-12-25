@@ -104,17 +104,23 @@ type_names = {
 
 
 def fetch_catalogue_page(url, page_offset):
-    delays = (2, 5, 10)
+    # e-Gov may intermittently return an empty/non-JSON response while the
+    # large catalogue is being paginated. Retry with progressively longer
+    # delays instead of abandoning the entire catalogue after three attempts.
+    delays = (3, 8, 15, 25, 40, 60)
     last_error = None
     for attempt, delay in enumerate(delays, start=1):
         try:
             req = urllib.request.Request(url, headers={
-                "User-Agent": "egov-law-monitor/1.0",
+                "User-Agent": "LIBRA-law-monitor/1.1 (catalogue refresh)",
                 "Accept": "application/json",
             })
-            with urllib.request.urlopen(req, timeout=90) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except (TimeoutError, urllib.error.URLError, json.JSONDecodeError) as exc:
+            with urllib.request.urlopen(req, timeout=120) as response:
+                body = response.read()
+            if not body or not body.strip():
+                raise ValueError("e-Gov returned an empty response body")
+            return json.loads(body.decode("utf-8"))
+        except (TimeoutError, urllib.error.URLError, json.JSONDecodeError, ValueError) as exc:
             last_error = exc
             print(
                 f"Catalogue page offset={page_offset} failed "
@@ -168,6 +174,8 @@ try:
             })
 
         print("Fetched catalogue:", len(catalog), "/", total_count)
+        # Keep a modest gap between requests to reduce transient API failures.
+        time.sleep(0.2)
         next_offset = data.get("next_offset")
         if next_offset is None:
             if total_count and len(catalog) < total_count:
@@ -191,4 +199,7 @@ except Exception as exc:
     print("WARNING: e-Gov law catalogue refresh failed; preserving existing data/laws.json.")
     print("WARNING:", repr(exc))
     if not CATALOG_OUT.exists():
-        print("WARNING: no previous catalogue exists; continuing with daily update data only.")
+        raise RuntimeError(
+            "No previous data/laws.json exists. Refusing to publish a site "
+            "that cannot load the complete law catalogue."
+        ) from exc
